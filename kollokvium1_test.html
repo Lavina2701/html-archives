@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>Коллоквиум 1 — тест</title>
+<style>
+  body { font-family: Arial, sans-serif; max-width: 860px; margin: 2rem auto; padding: 0 1rem; color: #222; }
+  .q { margin-bottom: 1.4rem; }
+  .q h3 { margin: 0 0 .4rem; }
+  .q ul { list-style: none; padding: 0; margin: 0; }
+  .q li { margin: .25rem 0; }
+  .q label { cursor: pointer; }
+  #result { margin-top: 2rem; padding: 1rem; border: 1px solid #ccc; background: #fafafa; }
+  #result h2 { margin-top: 0; }
+  .ok { color: #1a7f37; font-weight: bold; }
+  .wrong { color: #b00020; font-weight: bold; }
+  .teacher { display: none; }
+  .teacher-visible .teacher { display: block; }
+  .stat { font-size: 1.1rem; margin: .6rem 0; }
+  .grade { font-size: 1.3rem; font-weight: bold; margin-top: .8rem; }
+
+  #result.locked { display: none; }
+  #gate { margin: 1rem 0; padding: 1rem; border: 1px solid #999; background: #f4f4f4; }
+  #gate input { padding: .4rem; width: 240px; }
+  #gate button { padding: .4rem .8rem; }
+  #gate .msg { color: #b00020; margin-left: .6rem; }
+
+</style>
+</head>
+<body>
+<h1>Коллоквиум 1. Классификация полезных ископаемых</h1>
+
+<section class="q">
+  <h3>ФИО респондента</h3>
+  <input type="text" id="fullName" placeholder="Фамилия Имя Отчество" style="width:100%;padding:.4rem;">
+</section>
+
+<form id="quiz">
+<!-- 1 -->
+<section class="q">
+  <h3>1. По агрегатному состоянию полезные ископаемые подразделяются на:</h3>
+  <ul>
+    <li><label><input type="radio" name="q1" value="а"> а) Магматические, осадочные, метаморфические</label></li>
+    <li><label><input type="radio" name="q1" value="б" data-correct> б) Твёрдые, жидкие, газообразные</label></li>
+    <li><label><input type="radio" name="q1" value="в"> в) Горючие, рудные, нерудные</label></li>
+    <li><label><input type="radio" name="q1" value="г"> г) Природные, искусственные, синтетические</label></li>
+  </ul>
+</section>
+<!-- 2 -->
+<section class="q">
+  <h3>2. К осадочным полезным ископаемым относятся:</h3>
+  <ul>
+    <li><label><input type="radio" name="q2" value="а" data-correct> а) Нефть, газ, уголь, известняк, глина</label></li>
+    <li><label><input type="radio" name="q2" value="б"> б) Гранит, гнейс, мрамор</label></li>
+    <li><label><input type="radio" name="q2" value="в"> в) Железные руды, медные руды, гранит</label></li>
+    <li><label><input type="radio" name="q2" value="г"> г) Алмаз, графит, сера</label></li>
+  </ul>
+</section>
+<!-- 3 -->
+<section class="q">
+  <h3>3. Что является примером метаморфической породы, образованной из известняка?</h3>
+  <ul>
+    <li><label><input type="radio" name="q3" value="а"> а) Гнейс</label></li>
+    <li><label><input type="radio" name="q3" value="б"> б) Сланец</label></li>
+    <li><label><input type="radio" name="q3" value="в"> в) Кварцит</label></li>
+    <li><label><input type="radio" name="q3" value="г" data-correct> г) Мрамор</label></li>
+  </ul>
+</section>
+<!-- 4 -->
+<section class="q">
+  <h3>4. Попутные полезные компоненты — это:</h3>
+  <ul>
+    <li><label><input type="radio" name="q4" value="а"> а) Компоненты, определяющие основную ценность полезного ископаемого</label></li>
+    <li><label><input type="radio" name="q4" value="б" data-correct> б) Составные части полезных ископаемых, извлечение которых экономически целесообразно лишь совместно с основным компонентом</label></li>
+    <li><label><input type="radio" name="q4" value="в"> в) Вмещающие породы, не имеющие промышленной ценности</label></li>
+    <li><label><input type="radio" name="q4" value="г"> г) Элементы, не поддающиеся извлечению ни при каких условиях</label></li>
+  </ul>
+</section>
+<!-- 5 -->
+<section class="q">
+  <h3>5. Комплексной называется руда, в которой:</h3>
+  <ul>
+    <li><label><input type="radio" name="q5" value="а"> а) Имеется только один основной полезный компонент</label></li>
+    <li><label><input type="radio" name="q5" value="б"> б) Отсутствуют минеральные включения</label></li>
+    <li><label><input type="radio" name="q5" value="в"> в) Присутствуют только попутные компоненты</label></li>
+    <li><label><input type="radio" name="q5" value="г" data-correct> г) Содержатся два или несколько основных полезных компонентов</label></li>
+  </ul>
+</section>
+<!-- 6 -->
+<section class="q">
+  <h3>6. Сколько типов (сингоний) кристаллических решёток известно?</h3>
+  <ul>
+    <li><label><input type="radio" name="q6" value="а"> а) Пять</label></li>
+    <li><label><input type="radio" name="q6" value="б"> б) Шесть</label></li>
+    <li><label><input type="radio" name="q6" value="в" data-correct> в) Семь</label></li>
+    <li><label><input type="radio" name="q6" value="г"> г) Восемь</label></li>
+  </ul>
+</section>
+<!-- 7 -->
+<section class="q">
+  <h3>7. Свойство кристаллов, при котором их физические свойства неодинаковы в разных направлениях, называется:</h3>
+  <ul>
+    <li><label><input type="radio" name="q7" value="а"> а) Изотропия</label></li>
+    <li><label><input type="radio" name="q7" value="б" data-correct> б) Анизотропия</label></li>
+    <li><label><input type="radio" name="q7" value="в"> в) Спайность</label></li>
+    <li><label><input type="radio" name="q7" value="г"> г) Текстурированность</label></li>
+  </ul>
+</section>
+<!-- 8 -->
+<section class="q">
+  <h3>8. Способность минерала раскалываться по плоским блестящим поверхностям называется:</h3>
+  <ul>
+    <li><label><input type="radio" name="q8" value="а"> а) Твёрдость</label></li>
+    <li><label><input type="radio" name="q8" value="б"> б) Хрупкость</label></li>
+    <li><label><input type="radio" name="q8" value="в" data-correct> в) Спайность</label></li>
+    <li><label><input type="radio" name="q8" value="г"> г) Текстура</label></li>
+  </ul>
+</section>
+<!-- 9 -->
+<section class="q">
+  <h3>9. Класс минералов, представляющих собой соединения серы с металлами, называется:</h3>
+  <ul>
+    <li><label><input type="radio" name="q9" value="а"> а) Оксиды</label></li>
+    <li><label><input type="radio" name="q9" value="б" data-correct> б) Сульфиды</label></li>
+    <li><label><input type="radio" name="q9" value="в"> в) Силикаты</label></li>
+    <li><label><input type="radio" name="q9" value="г"> г) Галогениды</label></li>
+  </ul>
+</section>
+<!-- 10 -->
+<section class="q">
+  <h3>10. Какой минерал является наиболее распространённым среди оксидов?</h3>
+  <ul>
+    <li><label><input type="radio" name="q10" value="а"> а) Полевой шпат</label></li>
+    <li><label><input type="radio" name="q10" value="б" data-correct> б) Кварц</label></li>
+    <li><label><input type="radio" name="q10" value="в"> в) Слюда</label></li>
+    <li><label><input type="radio" name="q10" value="г"> г) Пирит</label></li>
+  </ul>
+</section>
+<!-- 11 -->
+<section class="q">
+  <h3>11. К самородным неметаллам относятся:</h3>
+  <ul>
+    <li><label><input type="radio" name="q11" value="а"> а) Золото, серебро, медь</label></li>
+    <li><label><input type="radio" name="q11" value="б" data-correct> б) Алмаз, графит, сера</label></li>
+    <li><label><input type="radio" name="q11" value="в"> в) Кварц, кальцит, галит</label></li>
+    <li><label><input type="radio" name="q11" value="г"> г) Пирит, галенит, халькопирит</label></li>
+  </ul>
+</section>
+<!-- 12 -->
+<section class="q">
+  <h3>12. К силикатам относятся:</h3>
+  <ul>
+    <li><label><input type="radio" name="q12" value="а"> а) Кварц, кальцит, галит</label></li>
+    <li><label><input type="radio" name="q12" value="б" data-correct> б) Полевые шпаты, слюды, роговые обманки</label></li>
+    <li><label><input type="radio" name="q12" value="в"> в) Пирит, галенит, магнетит</label></li>
+    <li><label><input type="radio" name="q12" value="г"> г) Алмаз, графит, самородная сера</label></li>
+  </ul>
+</section>
+<!-- 13 -->
+<section class="q">
+  <h3>13. Горная порода — это:</h3>
+  <ul>
+    <li><label><input type="radio" name="q13" value="а"> а) Природное тело, однородное по химическому составу и физическим свойствам</label></li>
+    <li><label><input type="radio" name="q13" value="б" data-correct> б) Плотный или рыхлый агрегат вещества, состоящий из одного или нескольких минеральных видов, являющийся продуктом геологических процессов и слагающий земную кору</label></li>
+    <li><label><input type="radio" name="q13" value="в"> в) Механическая смесь минералов, возникшая только в результате кристаллизации магмы</label></li>
+  </ul>
+</section>
+<!-- 14 -->
+<section class="q">
+  <h3>14. К связным (глинистым) породам относятся:</h3>
+  <ul>
+    <li><label><input type="radio" name="q14" value="а" data-correct> а) Глины, суглинки, супеси</label></li>
+    <li><label><input type="radio" name="q14" value="б"> б) Песок, гравий, галечник</label></li>
+    <li><label><input type="radio" name="q14" value="в"> в) Граниты, диабазы, гнейсы</label></li>
+    <li><label><input type="radio" name="q14" value="г"> г) Песчаники, известняки, сланцы</label></li>
+  </ul>
+</section>
+<!-- 15 -->
+<section class="q">
+  <h3>15. Структура горной породы — это:</h3>
+  <ul>
+    <li><label><input type="radio" name="q15" value="а"> а) Взаимное расположение и ориентировка крупных составных частей породы</label></li>
+    <li><label><input type="radio" name="q15" value="б" data-correct> б) Размеры, форма и взаимное расположение минералов в горной породе</label></li>
+    <li><label><input type="radio" name="q15" value="в"> в) Объёмное содержание минералов в породе</label></li>
+    <li><label><input type="radio" name="q15" value="г"> г) Степень связи между частицами породы</label></li>
+  </ul>
+</section>
+<!-- 16 -->
+<section class="q">
+  <h3>16. Текстура горной породы — это:</h3>
+  <ul>
+    <li><label><input type="radio" name="q16" value="а" data-correct> а) Особенности, взаимное расположение и ориентировка более крупных составных частей горной породы (минеральных агрегатов)</label></li>
+    <li><label><input type="radio" name="q16" value="б"> б) Размеры и форма отдельных кристаллов</label></li>
+    <li><label><input type="radio" name="q16" value="в"> в) Химический состав породы</label></li>
+    <li><label><input type="radio" name="q16" value="г"> г) Тип связей между минеральными зёрнами</label></li>
+  </ul>
+</section>
+<!-- 17 -->
+<section class="q">
+  <h3>17. Структура, при которой в общую стекловатую или кристаллическую массу вкраплены крупные кристаллы, называется:</h3>
+  <ul>
+    <li><label><input type="radio" name="q17" value="а"> а) Скрытокристаллическая</label></li>
+    <li><label><input type="radio" name="q17" value="б"> б) Стекловатая</label></li>
+    <li><label><input type="radio" name="q17" value="в" data-correct> в) Порфировая</label></li>
+    <li><label><input type="radio" name="q17" value="г"> г) Обломочная</label></li>
+  </ul>
+</section>
+<!-- 18 -->
+<section class="q">
+  <h3>18. Какой микрокомпонент угля является однородным, чёрным, блестящим и хрупким?</h3>
+  <ul>
+    <li><label><input type="radio" name="q18" value="а" data-correct> а) Витрен</label></li>
+    <li><label><input type="radio" name="q18" value="б"> б) Кларен</label></li>
+    <li><label><input type="radio" name="q18" value="в"> в) Дюрен</label></li>
+    <li><label><input type="radio" name="q18" value="г"> г) Фюзен</label></li>
+  </ul>
+</section>
+<!-- 19 -->
+<section class="q">
+  <h3>19. Какой микрокомпонент угля является волокнистым, рыхлым, серовато-чёрным?</h3>
+  <ul>
+    <li><label><input type="radio" name="q19" value="а"> а) Витрен</label></li>
+    <li><label><input type="radio" name="q19" value="б"> б) Кларен</label></li>
+    <li><label><input type="radio" name="q19" value="в"> в) Дюрен</label></li>
+    <li><label><input type="radio" name="q19" value="г" data-correct> г) Фюзен</label></li>
+  </ul>
+</section>
+<!-- 20 -->
+<section class="q">
+  <h3>20. Дюрен — это уголь:</h3>
+  <ul>
+    <li><label><input type="radio" name="q20" value="а"> а) Однородный, блестящий, хрупкий</label></li>
+    <li><label><input type="radio" name="q20" value="б"> б) Полублестящий</label></li>
+    <li><label><input type="radio" name="q20" value="в" data-correct> в) Вязкий, матовый, зернистый</label></li>
+    <li><label><input type="radio" name="q20" value="г"> г) Волокнистый, рыхлый, серовато-чёрный</label></li>
+  </ul>
+</section>
+<!-- 21 -->
+<section class="q">
+  <h3>21. Какое содержание углерода характерно для антрацитов?</h3>
+  <ul>
+    <li><label><input type="radio" name="q21" value="а"> а) 76—79%</label></li>
+    <li><label><input type="radio" name="q21" value="б"> б) 85—88%</label></li>
+    <li><label><input type="radio" name="q21" value="в" data-correct> в) 91—98%</label></li>
+  </ul>
+</section>
+<!-- 22 -->
+<section class="q">
+  <h3>22. Зольность углей:</h3>
+  <ul>
+    <li><label><input type="radio" name="q22" value="а"> а) Всегда зависит от степени метаморфизма</label></li>
+    <li><label><input type="radio" name="q22" value="б"> б) Тем выше, чем выше марка угля</label></li>
+    <li><label><input type="radio" name="q22" value="в" data-correct> в) Изменяется в широких пределах и в общем случае не зависит от степени метаморфизма</label></li>
+    <li><label><input type="radio" name="q22" value="г"> г) Всегда не превышает 10%</label></li>
+  </ul>
+</section>
+<!-- 23 -->
+<section class="q">
+  <h3>23. Какие элементы-примеси характерны для углей?</h3>
+  <ul>
+    <li><label><input type="radio" name="q23" value="а"> а) Натрий, калий, кальций</label></li>
+    <li><label><input type="radio" name="q23" value="б" data-correct> б) Германий, галлий, уран, медь, бериллий, молибден, ванадий</label></li>
+    <li><label><input type="radio" name="q23" value="в"> в) Железо, алюминий, кремний</label></li>
+    <li><label><input type="radio" name="q23" value="г"> г) Сера, фосфор, азот</label></li>
+  </ul>
+</section>
+<!-- 24 -->
+<section class="q">
+  <h3>24. Сера в угле может быть представлена:</h3>
+  <ul>
+    <li><label><input type="radio" name="q24" value="а"> а) Только в виде органических компонентов</label></li>
+    <li><label><input type="radio" name="q24" value="б"> б) Только в виде минеральных примесей (пирита)</label></li>
+    <li><label><input type="radio" name="q24" value="в" data-correct> в) Как минеральными примесями (преимущественно пиритом), так и в составе органических компонентов</label></li>
+    <li><label><input type="radio" name="q24" value="г"> г) Только в виде сульфатов</label></li>
+  </ul>
+</section>
+<!-- 25 -->
+<section class="q">
+  <h3>25. Минеральные примеси в углях бывают:</h3>
+  <ul>
+    <li><label><input type="radio" name="q25" value="а"> а) Только свободные</label></li>
+    <li><label><input type="radio" name="q25" value="б"> б) Только связанные</label></li>
+    <li><label><input type="radio" name="q25" value="в"> в) Только в виде рассеянных элементов</label></li>
+    <li><label><input type="radio" name="q25" value="г" data-correct> г) Свободные и связанные</label></li>
+  </ul>
+</section>
+<!-- 26 -->
+<section class="q">
+  <h3>26. Сколько всего известно различных минералов?</h3>
+  <ul>
+    <li><label><input type="radio" name="q26" value="а"> а) Около 500</label></li>
+    <li><label><input type="radio" name="q26" value="б"> б) Около 1000</label></li>
+    <li><label><input type="radio" name="q26" value="в"> в) Около 3000</label></li>
+    <li><label><input type="radio" name="q26" value="г" data-correct> г) Около 5000</label></li>
+  </ul>
+</section>
+<!-- 27 -->
+<section class="q">
+  <h3>27. По химическому составу минералы делятся на:</h3>
+  <ul>
+    <li><label><input type="radio" name="q27" value="а"> а) 12 основных групп</label></li>
+    <li><label><input type="radio" name="q27" value="б"> б) 2 основные группы</label></li>
+    <li><label><input type="radio" name="q27" value="в" data-correct> в) 4 основные группы</label></li>
+    <li><label><input type="radio" name="q27" value="г"> г) 6 основных групп</label></li>
+  </ul>
+</section>
+<!-- 28 -->
+<section class="q">
+  <h3>28. Какой известный минерал относится к галогенидам?</h3>
+  <ul>
+    <li><label><input type="radio" name="q28" value="а" data-correct> а) Каменная соль</label></li>
+    <li><label><input type="radio" name="q28" value="б"> б) Кальцит</label></li>
+    <li><label><input type="radio" name="q28" value="в"> в) Кварц</label></li>
+    <li><label><input type="radio" name="q28" value="г"> г) Пирит</label></li>
+  </ul>
+</section>
+
+<p><button type="button" id="checkBtn" onclick="check()" disabled>Показать результат</button></p>
+</form>
+
+
+<section id="gate">
+  <h3>Доступ к результатам — только преподаватель</h3>
+  <input type="password" id="passInput" placeholder="Пароль преподавателя">
+  <button type="button" onclick="unlock()">Показать результаты</button>
+  <span class="msg" id="gateMsg"></span>
+</section>
+
+<section id="result" class="locked">
+  <h2>Результат</h2>
+  <p class="stat" id="nameLine"></p>
+  <p class="stat" id="scoreLine"></p>
+  <p class="stat" id="percentLine"></p>
+  <p class="grade" id="gradeLine"></p>
+  <div id="details" class="teacher"></div>
+</section>
+
+<script>
+
+  const TEACHER_PASS = 'geologiya2026';
+  let unlocked = false;
+  function unlock() {
+    const inp = document.getElementById('passInput');
+    const msg = document.getElementById('gateMsg');
+    if (inp.value === TEACHER_PASS) {
+      unlocked = true;
+      document.getElementById('result').classList.remove('locked');
+      document.getElementById('checkBtn').disabled = false;
+      msg.textContent = '';
+      document.getElementById('gate').style.display = 'none';
+    } else {
+      msg.textContent = 'Неверный пароль';
+      inp.value = '';
+      inp.focus();
+    }
+  }
+
+  function check() {
+    if (!unlocked) { document.getElementById('gateMsg').textContent = 'Сначала введите пароль преподавателя'; return; }
+    const name = document.getElementById('fullName').value.trim();
+    document.getElementById('nameLine').textContent = name ? 'Респондент: ' + name : 'Респондент не указан';
+
+    const form = document.getElementById('quiz');
+    let correct = 0, wrong = 0, total = 0;
+    const lines = [];
+    const qSections = form.querySelectorAll('.q');
+    qSections.forEach(sec => {
+      const qNum = sec.querySelector('h3').textContent.match(/^\d+/);
+      const radios = sec.querySelectorAll('input[type=radio]');
+      let selected = null, right = null;
+      radios.forEach(r => {
+        if (r.checked) selected = r.value;
+        if (r.hasAttribute('data-correct')) right = r.value;
+      });
+      total++;
+      let status = '';
+      if (selected === right) { correct++; status = '✓ верно'; }
+      else { wrong++; status = '✗ неверно (правильный: ' + (right || '—') + ')'; }
+      lines.push('Вопрос ' + (qNum ? qNum[0] : '?') + ': ' + status);
+    });
+
+    document.getElementById('scoreLine').textContent = 'Верных: ' + correct + ', неверных: ' + wrong;
+    const pct = total ? Math.round(correct / total * 100) : 0;
+    document.getElementById('percentLine').textContent = 'Доля верных: ' + pct + '%';
+
+    let grade = '';
+    if (pct >= 81) grade = 'Отлично';
+    else if (pct >= 71) grade = 'Хорошо';
+    else if (pct >= 60) grade = 'Удовлетворительно';
+    else grade = 'Неудовлетворительно';
+    document.getElementById('gradeLine').textContent = 'Оценка: ' + grade;
+
+    document.getElementById('details').innerHTML =
+      '<h3>Ответы (видит только преподаватель)</h3><ul>' +
+      lines.map(l => '<li>' + l + '</li>').join('') + '</ul>';
+    document.body.classList.add('teacher-visible');
+  }
+</script>
+</body>
+</html>
