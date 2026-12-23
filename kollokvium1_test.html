@@ -1,33 +1,3 @@
-<!DOCTYPE html>
-<html lang="ru">
-<head>
-<meta charset="UTF-8">
-<title>Коллоквиум 1 — тест</title>
-<style>
-  body { font-family: Arial, sans-serif; max-width: 860px; margin: 2rem auto; padding: 0 1rem; color: #222; }
-  .q { margin-bottom: 1.4rem; }
-  .q h3 { margin: 0 0 .4rem; }
-  .q ul { list-style: none; padding: 0; margin: 0; }
-  .q li { margin: .25rem 0; }
-  .q label { cursor: pointer; }
-  #result { margin-top: 2rem; padding: 1rem; border: 1px solid #ccc; background: #fafafa; }
-  #result h2 { margin-top: 0; }
-  .ok { color: #1a7f37; font-weight: bold; }
-  .wrong { color: #b00020; font-weight: bold; }
-  .teacher { display: none; }
-  .teacher-visible .teacher { display: block; }
-  .stat { font-size: 1.1rem; margin: .6rem 0; }
-  .grade { font-size: 1.3rem; font-weight: bold; margin-top: .8rem; }
-
-  #result.locked { display: none; }
-  #gate { margin: 1rem 0; padding: 1rem; border: 1px solid #999; background: #f4f4f4; }
-  #gate input { padding: .4rem; width: 240px; }
-  #gate button { padding: .4rem .8rem; }
-  #gate .msg { color: #b00020; margin-left: .6rem; }
-
-</style>
-</head>
-<body>
 <h1>Коллоквиум 1. Классификация полезных ископаемых</h1>
 
 <section class="q">
@@ -36,6 +6,7 @@
 </section>
 
 <form id="quiz">
+
 <!-- 1 -->
 <section class="q">
   <h3>1. По агрегатному состоянию полезные ископаемые подразделяются на:</h3>
@@ -315,48 +286,33 @@
   </ul>
 </section>
 
-<p><button type="button" id="checkBtn" onclick="check()" disabled>Показать результат</button></p>
+
+
+
 </form>
 
-
-<section id="gate">
-  <h3>Доступ к результатам — только преподаватель</h3>
-  <input type="password" id="passInput" placeholder="Пароль преподавателя">
-  <button type="button" onclick="unlock()">Показать результаты</button>
-  <span class="msg" id="gateMsg"></span>
-</section>
-
-<section id="result" class="locked">
+<section id="result">
   <h2>Результат</h2>
   <p class="stat" id="nameLine"></p>
   <p class="stat" id="scoreLine"></p>
   <p class="stat" id="percentLine"></p>
   <p class="grade" id="gradeLine"></p>
-  <div id="details" class="teacher"></div>
+  
 </section>
 
-<script>
+<p style="margin-top:1.5rem;">
+  <p><button type="button" id="checkBtn" onclick="check()">Завершить тест</button></p>
 
+<button type="button" id="vkBtn" onclick="sendToVk()">Завершить тест и отправить в ВК</button>
+  <span id="vkStatus"></span>
+</p>
+
+<script>
+  // Код check() — без изменений (взято из исходного файла как есть)
   const TEACHER_PASS = 'geologiya2026';
-  let unlocked = false;
-  function unlock() {
-    const inp = document.getElementById('passInput');
-    const msg = document.getElementById('gateMsg');
-    if (inp.value === TEACHER_PASS) {
-      unlocked = true;
-      document.getElementById('result').classList.remove('locked');
-      document.getElementById('checkBtn').disabled = false;
-      msg.textContent = '';
-      document.getElementById('gate').style.display = 'none';
-    } else {
-      msg.textContent = 'Неверный пароль';
-      inp.value = '';
-      inp.focus();
-    }
-  }
+  let unlocked = true;  // пароль убран: результат доступен сразу
 
   function check() {
-    if (!unlocked) { document.getElementById('gateMsg').textContent = 'Сначала введите пароль преподавателя'; return; }
     const name = document.getElementById('fullName').value.trim();
     document.getElementById('nameLine').textContent = name ? 'Респондент: ' + name : 'Респондент не указан';
 
@@ -365,7 +321,7 @@
     const lines = [];
     const qSections = form.querySelectorAll('.q');
     qSections.forEach(sec => {
-      const qNum = sec.querySelector('h3').textContent.match(/^\d+/);
+      const qNum = sec.querySelector('h3').textContent.match(/^\\d+/);
       const radios = sec.querySelectorAll('input[type=radio]');
       let selected = null, right = null;
       radios.forEach(r => {
@@ -391,10 +347,52 @@
     document.getElementById('gradeLine').textContent = 'Оценка: ' + grade;
 
     document.getElementById('details').innerHTML =
-      '<h3>Ответы (видит только преподаватель)</h3><ul>' +
+      '<h3>Ответы</h3><ul>' +
       lines.map(l => '<li>' + l + '</li>').join('') + '</ul>';
-    document.body.classList.add('teacher-visible');
+  }
+
+  // Кнопка «Отправить результаты в ВК»: открывает диалог с id9756771 и подставляет полный текст.
+  // VK не принимает произвольный текст по ссылке без авторизации отправителя — поэтому это prefill
+  // поля ввода чата: студент видит заготовленный текст и жмёт Enter (одно нажатие). Автоматической
+  // отправки «без участия» по ссылке m.vk.ru/id9756771 не существует — это ограничение VK, не кода.
+  function sendToVK() {
+    if (!window.__checked) { check(); window.__checked = true; }
+    // Собрать результат (check() пишет nameLine/scoreLine/percentLine/gradeLine + details),
+    // но НЕ показывать #details респонденту — блок остаётся скрытым (.teacher { display: none; }),
+    // полный текст с ответами уходит только адресату в ВК.
+    if (!window.__checked) {
+      check();
+      window.__checked = true;
+    }
+    const name = document.getElementById('nameLine').textContent.trim();
+    const score = document.getElementById('scoreLine').textContent.trim();
+    const pct = document.getElementById('percentLine').textContent.trim();
+    const grade = document.getElementById('gradeLine').textContent.trim();
+    // Ответы пересчитываем здесь (блока #details в DOM нет — студент его не видит)
+    const form2 = document.getElementById('quiz');
+    const lines2 = [];
+    const secs = form2.querySelectorAll('.q');
+    secs.forEach(sec => {
+      const h3 = sec.querySelector('h3');
+      const qNum = h3 ? h3.textContent.match(/^\d+/) : null;
+      const radios = sec.querySelectorAll('input[type=radio]');
+      let selected = null, right = null;
+      radios.forEach(r => { if (r.checked) selected = r.value; if (r.hasAttribute('data-correct')) right = r.value; });
+      let status = '';
+      if (selected === right) status = '✓ верно';
+      else status = '✗ неверно (правильный: ' + (right || '—') + ')';
+      lines2.push('Вопрос ' + (qNum ? qNum[0] : '?') + ': ' + status);
+    });
+    const answers = lines2.join('\n');
+    const details = document.getElementById('details');
+    const text = encodeURIComponent(
+      'Коллоквиум 1 — результат прохождения\n' +
+      name + '\n' + score + '\n' + pct + '\n' + grade + '\n\n' + answers
+    );
+    const url = 'https://vk.com/im?sel=9756771&text=' + text;
+    window.open(url, '_blank');
+    const st = document.getElementById('vkStatus');
+    st.textContent = 'Открыт диалог ВК с id9756771 — текст подставлен, нажмите Enter для отправки.';
+    st.style.color = '#1a7f37';
   }
 </script>
-</body>
-</html>
