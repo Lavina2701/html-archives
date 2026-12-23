@@ -303,7 +303,7 @@
 <p style="margin-top:1.5rem;">
   <p><button type="button" id="checkBtn" onclick="check()">Завершить тест</button></p>
 
-<button type="button" id="vkBtn" onclick="sendToVk()">Завершить тест и отправить в ВК</button>
+<button type="button" id="vkBtn" onclick="sendToVK()">Завершить тест и отправить в ВК</button>
   <span id="vkStatus"></span>
 </p>
 
@@ -351,10 +351,9 @@
       lines.map(l => '<li>' + l + '</li>').join('') + '</ul>';
   }
 
-  // Кнопка «Отправить результаты в ВК»: открывает диалог с id9756771 и подставляет полный текст.
+  // Кнопка «Завершить тест и отправить в ВК»: считает результат и открывает диалог ВК с id9756771 (текст подставлен).
   // VK не принимает произвольный текст по ссылке без авторизации отправителя — поэтому это prefill
   // поля ввода чата: студент видит заготовленный текст и жмёт Enter (одно нажатие). Автоматической
-  // отправки «без участия» по ссылке m.vk.ru/id9756771 не существует — это ограничение VK, не кода.
   function sendToVK() {
     if (!window.__checked) { check(); window.__checked = true; }
     // Собрать результат (check() пишет nameLine/scoreLine/percentLine/gradeLine + details),
