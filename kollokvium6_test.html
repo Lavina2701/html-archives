@@ -1,251 +1,418 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-<meta charset="UTF-8">
+<meta charset="utf-8">
 <title>Коллоквиум 6 — тест</title>
 <style>
-  body { font-family: Arial, sans-serif; max-width: 860px; margin: 2rem auto; padding: 0 1rem; color: #222; }
-  .q { margin-bottom: 1.4rem; }
-  .q h3 { margin: 0 0 .4rem; }
-  .q ul { list-style: none; padding: 0; margin: 0; }
-  .q li { margin: .25rem 0; }
-  .q label { cursor: pointer; }
-  #result { margin-top: 2rem; padding: 1rem; border: 1px solid #ccc; background: #fafafa; }
-  #result h2 { margin-top: 0; }
-  .ok { color: #1a7f37; font-weight: bold; }
-  .wrong { color: #b00020; font-weight: bold; }
-  .teacher { display: none; }
-  .teacher-visible .teacher { display: block; }
-  .stat { font-size: 1.1rem; margin: .6rem 0; }
-  .grade { font-size: 1.3rem; font-weight: bold; margin-top: .8rem; }
-
-  #result.locked { display: none; }
-  #gate { margin: 1rem 0; padding: 1rem; border: 1px solid #999; background: #f4f4f4; }
-  #gate input { padding: .4rem; width: 240px; }
-  #gate button { padding: .4rem .8rem; }
-  #gate .msg { color: #b00020; margin-left: .6rem; }
+  body { font-family: Georgia, 'Times New Roman', serif; background:#f4f1ec; margin:0; padding:0 0 60px; color:#222; }
+  .wrap { max-width: 860px; margin: 0 auto; padding: 0 16px; }
+  header { background:#2c3e50; color:#fff; padding:22px 16px; text-align:center; }
+  header h1 { margin:0; font-size:26px; font-weight:normal; letter-spacing:.5px; }
+  header p { margin:6px 0 0; opacity:.85; font-size:14px; }
+  .timer-bar { position: sticky; top: 0; z-index: 10; background:#fff8e6; border-bottom:2px solid #d4b106;
+    padding:10px 16px; text-align:center; font-size:18px; font-weight:bold; color:#6b5900; }
+  .timer-bar.low { background:#fdecea; border-bottom-color:#c0392b; color:#c0392b; }
+  .fio-block { background:#fff; border:1px solid #d8d2c5; border-radius:8px; padding:16px 20px; margin:20px 0; }
+  .fio-block label { font-weight:bold; }
+  .fio-block input[type=text] { width:100%; max-width:480px; padding:8px 10px; font-size:16px;
+    border:1px solid #b9b19e; border-radius:5px; margin-top:6px; font-family:inherit; box-sizing:border-box; }
+  .question { background:#fff; border:1px solid #d8d2c5; border-radius:8px; padding:14px 20px; margin:14px 0; }
+  .qtext { margin:0 0 10px; font-size:17px; }
+  .opt { display:block; padding:5px 0 5px 26px; text-indent:-26px; line-height:1.45; cursor:pointer; }
+  .opt input { margin-right:8px; vertical-align:middle; }
+  .finish-block { background:#fff; border:2px solid #2c3e50; border-radius:8px; padding:18px 20px; margin:24px 0; text-align:center; }
+  .finish-block button { background:#2c3e50; color:#fff; font-size:18px; padding:12px 34px; border:none;
+    border-radius:6px; cursor:pointer; font-family:inherit; }
+  .finish-block button:hover:not(:disabled) { background:#1a252f; }
+  .finish-block button:disabled { background:#9aa7b0; cursor:not-allowed; }
+  .fio-error { color:#c0392b; font-weight:bold; margin-top:10px; display:none; }
+  .result-block { background:#eef7ee; border:2px solid #2e7d32; border-radius:8px; padding:16px 22px; margin:20px 0; display:none; }
+  .result-block h3 { margin:0 0 10px; color:#2e7d32; }
+  .result-block p { margin:5px 0; font-size:17px; }
+  .result-block .grade { font-size:20px; font-weight:bold; margin-top:8px; }
+  .teacher-block { background:#f9f3ff; border:1px dashed #8e44ad; border-radius:8px; padding:16px 20px; margin:30px 0; }
+  .teacher-block h3 { margin:0 0 8px; color:#6c3483; }
+  .teacher-block input[type=password] { padding:7px 10px; border:1px solid #b39ddb; border-radius:5px; font-size:15px; }
+  .teacher-block button { padding:7px 16px; margin-left:8px; border:none; border-radius:5px; background:#8e44ad; color:#fff; cursor:pointer; font-family:inherit; }
+  .pw-error { color:#c0392b; margin-top:8px; display:none; }
+  table.details { border-collapse:collapse; width:100%; margin-top:14px; font-size:15px; }
+  table.details th, table.details td { border:1px solid #c4b7d8; padding:7px 10px; text-align:left; vertical-align:top; }
+  table.details th { background:#ede4f7; }
+  .ok { color:#2e7d32; font-weight:bold; }
+  .bad { color:#c0392b; font-weight:bold; }
 </style>
 </head>
 <body>
-<h1>Коллоквиум 6. Воздействие жидкостей, ультразвук, пробой и физико-механические свойства горных пород</h1>
+<header>
+  <h1>Коллоквиум 6 — тест</h1>
+  <p>Физика горных пород и процессов</p>
+</header>
+<div class="timer-bar" id="timerBar">Осталось времени: 15:00</div>
+<div class="wrap">
 
-<section class="q">
-  <h3>ФИО респондента</h3>
-  <input type="text" id="fullName" placeholder="Фамилия Имя Отчество" style="width:100%;padding:.4rem;">
-</section>
+  <div class="fio-block">
+    <label for="fio">ФИО респондента:</label><br>
+    <input type="text" id="fio" placeholder="Введите фамилию, имя, группу">
+  </div>
 
-<form id="quiz">
-<section class="q">
-<h3>1. Статическое воздействие жидкости на горную породу приводит к:</h3>
-<ul>
-<li><label><input type="radio" name="q1" value="а"> а) механическому разрушению и перемещению горных пород</label></li>
-<li><label><input type="radio" name="q1" value="б" data-correct> б) набуханию, размягчению и растворению</label></li>
-<li><label><input type="radio" name="q1" value="в"> в) дегазации и диспергации</label></li>
-<li><label><input type="radio" name="q1" value="г"> г) коагуляции и тиксотропии</label></li>
-</ul>
-</section>
-<section class="q">
-<h3>2. Пределы пластичности это:</h3>
-<ul>
-<li><label><input type="radio" name="q2" value="а"> а) значения влажности породы (в %), при которых происходит переход породы из хрупкого состояния в пластическое</label></li>
-<li><label><input type="radio" name="q2" value="б"> б) значения влажности породы (в %), при которых происходит переход породы из пластического в текучее</label></li>
-<li><label><input type="radio" name="q2" value="в" data-correct> в) значения влажности породы (в %), при которых происходит переход породы из хрупкого состояния в пластическое и из пластического в текучее</label></li>
-<li><label><input type="radio" name="q2" value="г"> г) диапазон влажностей, в пределах которого порода находится в пластическом состоянии</label></li>
-</ul>
-</section>
-<section class="q">
-<h3>3. Дегидратация — это:</h3>
-<ul>
-<li><label><input type="radio" name="q3" value="а" data-correct> а) удаление химически связанной воды из минералов и горных пород</label></li>
-<li><label><input type="radio" name="q3" value="б"> б) удаление свободной воды при нагреве</label></li>
-<li><label><input type="radio" name="q3" value="в"> в) разрушение минерала с выделением газообразной фазы</label></li>
-<li><label><input type="radio" name="q3" value="г"> г) переход минералов из одной кристаллической формы в другую</label></li>
-</ul>
-</section>
-<section class="q">
-<h3>4. Разрыв жидкости при прохождении ультразвука происходит, когда внутреннее давление:</h3>
-<ul>
-<li><label><input type="radio" name="q4" value="а" data-correct> а) становится больше статического давления</label></li>
-<li><label><input type="radio" name="q4" value="б"> б) равно статическому давлению</label></li>
-<li><label><input type="radio" name="q4" value="в"> в) становится больше атмосферного давления</label></li>
-<li><label><input type="radio" name="q4" value="г"> г) становится ниже статического давления</label></li>
-</ul>
-</section>
-<section class="q">
-<h3>5. Скорость разрушения пород под воздействием ультразвука определяется прежде всего:</h3>
-<ul>
-<li><label><input type="radio" name="q5" value="а" data-correct> а) их хрупкостью</label></li>
-<li><label><input type="radio" name="q5" value="б"> б) их абразивностью</label></li>
-<li><label><input type="radio" name="q5" value="в"> в) их вязкостью</label></li>
-<li><label><input type="radio" name="q5" value="г"> г) их липкостью</label></li>
-</ul>
-</section>
-<section class="q">
-<h3>6. Коагуляция — это явление, при котором частицы породы в жидкости под действием ультразвука:</h3>
-<ul>
-<li><label><input type="radio" name="q6" value="а"> а) разрушаются на более мелкие фрагменты</label></li>
-<li><label><input type="radio" name="q6" value="б"> б) дегазируются и выделяют газ</label></li>
-<li><label><input type="radio" name="q6" value="в" data-correct> в) совершают колебания, слипаются, укрупняются и оседают</label></li>
-<li><label><input type="radio" name="q6" value="г"> г) переходят в текучее состояние</label></li>
-</ul>
-</section>
-<section class="q">
-<h3>7. Отличительными чертами теплового пробоя являются:</h3>
-<ul>
-<li><label><input type="radio" name="q7" value="а"> а) образование свободных носителей тока под действием электрического поля</label></li>
-<li><label><input type="radio" name="q7" value="б" data-correct> б) нагрев горных пород, относительная длительность процесса и зависимость пробивного напряжения от температуры</label></li>
-<li><label><input type="radio" name="q7" value="в"> в) химические изменения в породе</label></li>
-<li><label><input type="radio" name="q7" value="г"> г) мгновенный характер процесса и независимость от температуры</label></li>
-</ul>
-</section>
-<section class="q">
-<h3>8. Крепость горных пород — это:</h3>
-<ul>
-<li><label><input type="radio" name="q8" value="а"> а) сопротивление пород внедрению в них острого инструмента</label></li>
-<li><label><input type="radio" name="q8" value="б"> б) способность пород изнашивать контактирующие с ними поверхности</label></li>
-<li><label><input type="radio" name="q8" value="в"> в) энергоёмкость процесса дробления породы</label></li>
-<li><label><input type="radio" name="q8" value="г" data-correct> г) совокупность механических свойств горных пород, проявляющихся при разнообразных процессах добычи и переработки полезных ископаемых</label></li>
-</ul>
-</section>
-<section class="q">
-<h3>9. Что такое кавитация в горных породах:</h3>
-<ul>
-<li><label><input type="radio" name="q9" value="а" data-correct> а) возникновение и схлапывание пузырьков газа или пара</label></li>
-<li><label><input type="radio" name="q9" value="б"> б) процесс образования микротрещин в горной породе при прохождении ультразвука</label></li>
-<li><label><input type="radio" name="q9" value="в"> в) процесс кристаллизации жидкости и образования твёрдых включений, которые затем растворяются при переходе в фазу растяжения</label></li>
-</ul>
-</section>
-<section class="q">
-<h3>10. Электрический пробой происходит тогда, когда в горной породе:</h3>
-<ul>
-<li><label><input type="radio" name="q10" value="а"> а) происходят определённые химические изменения</label></li>
-<li><label><input type="radio" name="q10" value="б"> б) происходит нагрев с последующим уменьшением сопротивления</label></li>
-<li><label><input type="radio" name="q10" value="в" data-correct> в) образуются и накапливаются свободные носители тока — ионы, электроны</label></li>
-<li><label><input type="radio" name="q10" value="г"> г) происходит дегидратация минералов</label></li>
-</ul>
-</section>
-<section class="q">
-<h3>11. Тиксотропия — это:</h3>
-<ul>
-<li><label><input type="radio" name="q11" value="а"> а) способность грунтов прилипать к поверхности инструмента</label></li>
-<li><label><input type="radio" name="q11" value="б" data-correct> б) полное или частичное разрушение структурных связей грунта под действием динамической нагрузки и последующее самопроизвольное их восстановление в покое</label></li>
-<li><label><input type="radio" name="q11" value="в"> в) разжижение влажных глинистых пород под действием упругих колебаний</label></li>
-<li><label><input type="radio" name="q11" value="г"> г) способность породы изнашивать контактирующие поверхности</label></li>
-</ul>
-</section>
-<section class="q">
-<h3>12. Вязкость это:</h3>
-<ul>
-<li><label><input type="radio" name="q12" value="а"> а) свойства пород не оказывать сопротивление внешним силам</label></li>
-<li><label><input type="radio" name="q12" value="б"> б) свойства пород оказывать сопротивление внешним силам</label></li>
-<li><label><input type="radio" name="q12" value="в"> в) способность породы изнашивать контактирующие с ней поверхности</label></li>
-<li><label><input type="radio" name="q12" value="г" data-correct> г) свойства пород оказывать сопротивление внешним силам, стремящимся отделить куски породы от массива</label></li>
-</ul>
-</section>
-<section class="q">
-<h3>13. Из электрических эффектов кавитации основным является:</h3>
-<ul>
-<li><label><input type="radio" name="q13" value="а"> а) ускорение реакций окисления</label></li>
-<li><label><input type="radio" name="q13" value="б"> б) дегазация расплавов</label></li>
-<li><label><input type="radio" name="q13" value="в"> в) диспергация твёрдых тел</label></li>
-<li><label><input type="radio" name="q13" value="г" data-correct> г) люминесценция жидкости</label></li>
-</ul>
-</section>
-<section class="q">
-<h3>14. Хрупкость это:</h3>
-<ul>
-<li><label><input type="radio" name="q14" value="а"> а) динамическое разрушение породы после пластических деформаций</label></li>
-<li><label><input type="radio" name="q14" value="б"> б) не способность горных пород к разрушению под воздействием внешних сил</label></li>
-<li><label><input type="radio" name="q14" value="в" data-correct> в) способность горных пород к разрушению под воздействием внешних сил без заметных пластических деформаций</label></li>
-</ul>
-</section>
-<section class="q">
-<h3>15. Дробимость это:</h3>
-<ul>
-<li><label><input type="radio" name="q15" value="а"> а) обобщающий параметр упругих, прочностных и пластических свойств пород, выражающий энергоёмкость процесса разрушения породы приложением к ней динамической нагрузки</label></li>
-<li><label><input type="radio" name="q15" value="б"> б) характеристика поведения породы в случае сложно напряжённого состояния</label></li>
-<li><label><input type="radio" name="q15" value="в" data-correct> в) совокупность механических свойств горных пород, которые проявляются при проведении разнообразных процессов добычи и переработки полезных ископаемых</label></li>
-</ul>
-</section>
-<p><button type="button" id="checkBtn" onclick="check()" disabled>Показать результат</button></p>
-</form>
+    <div class="question" id="q1">
+      <p class="qtext"><b>Вопрос 1.</b> Статическое воздействие жидкости на горную породу приводит к:</p>
+      <label class="opt"><input type="radio" name="q1" value="0"> а) механическому разрушению и перемещению горных пород</label>
+      <label class="opt"><input type="radio" name="q1" value="1"> б) набуханию, размягчению и растворению</label>
+      <label class="opt"><input type="radio" name="q1" value="2"> в) дегазации и диспергации</label>
+      <label class="opt"><input type="radio" name="q1" value="3"> г) коагуляции и тиксотропии</label>
+    </div>
+    <div class="question" id="q2">
+      <p class="qtext"><b>Вопрос 2.</b> Пределы пластичности это:</p>
+      <label class="opt"><input type="radio" name="q2" value="0"> а) значения влажности породы (в %), при которых происходит переход породы из хрупкого состояния в пластическое</label>
+      <label class="opt"><input type="radio" name="q2" value="1"> б) значения влажности породы (в %), при которых происходит переход породы из пластического в текучее</label>
+      <label class="opt"><input type="radio" name="q2" value="2"> в) значения влажности породы (в %), при которых происходит переход породы из хрупкого состояния в пластическое и из пластического в текучее</label>
+      <label class="opt"><input type="radio" name="q2" value="3"> г) диапазон влажностей, в пределах которого порода находится в пластическом состоянии</label>
+    </div>
+    <div class="question" id="q3">
+      <p class="qtext"><b>Вопрос 3.</b> Дегидратация — это:</p>
+      <label class="opt"><input type="radio" name="q3" value="0"> а) удаление химически связанной воды из минералов и горных пород</label>
+      <label class="opt"><input type="radio" name="q3" value="1"> б) удаление свободной воды при нагреве</label>
+      <label class="opt"><input type="radio" name="q3" value="2"> в) разрушение минерала с выделением газообразной фазы</label>
+      <label class="opt"><input type="radio" name="q3" value="3"> г) переход минералов из одной кристаллической формы в другую</label>
+    </div>
+    <div class="question" id="q4">
+      <p class="qtext"><b>Вопрос 4.</b> Разрыв жидкости при прохождении ультразвука происходит, когда внутреннее давление:</p>
+      <label class="opt"><input type="radio" name="q4" value="0"> а) становится больше статического давления</label>
+      <label class="opt"><input type="radio" name="q4" value="1"> б) равно статическому давлению</label>
+      <label class="opt"><input type="radio" name="q4" value="2"> в) становится больше атмосферного давления</label>
+      <label class="opt"><input type="radio" name="q4" value="3"> г) становится ниже статического давления</label>
+    </div>
+    <div class="question" id="q5">
+      <p class="qtext"><b>Вопрос 5.</b> Скорость разрушения пород под воздействием ультразвука определяется прежде всего:</p>
+      <label class="opt"><input type="radio" name="q5" value="0"> а) их хрупкостью</label>
+      <label class="opt"><input type="radio" name="q5" value="1"> б) их абразивностью</label>
+      <label class="opt"><input type="radio" name="q5" value="2"> в) их вязкостью</label>
+      <label class="opt"><input type="radio" name="q5" value="3"> г) их липкостью</label>
+    </div>
+    <div class="question" id="q6">
+      <p class="qtext"><b>Вопрос 6.</b> Коагуляция — это явление, при котором частицы породы в жидкости под действием ультразвука:</p>
+      <label class="opt"><input type="radio" name="q6" value="0"> а) разрушаются на более мелкие фрагменты</label>
+      <label class="opt"><input type="radio" name="q6" value="1"> б) дегазируются и выделяют газ</label>
+      <label class="opt"><input type="radio" name="q6" value="2"> в) совершают колебания, слипаются, укрупняются и оседают</label>
+      <label class="opt"><input type="radio" name="q6" value="3"> г) переходят в текучее состояние</label>
+    </div>
+    <div class="question" id="q7">
+      <p class="qtext"><b>Вопрос 7.</b> Отличительными чертами теплового пробоя являются:</p>
+      <label class="opt"><input type="radio" name="q7" value="0"> а) образование свободных носителей тока под действием электрического поля</label>
+      <label class="opt"><input type="radio" name="q7" value="1"> б) нагрев горных пород, относительная длительность процесса и зависимость пробивного напряжения от температуры</label>
+      <label class="opt"><input type="radio" name="q7" value="2"> в) химические изменения в породе</label>
+      <label class="opt"><input type="radio" name="q7" value="3"> г) мгновенный характер процесса и независимость от температуры</label>
+    </div>
+    <div class="question" id="q8">
+      <p class="qtext"><b>Вопрос 8.</b> Крепость горных пород — это:</p>
+      <label class="opt"><input type="radio" name="q8" value="0"> а) сопротивление пород внедрению в них острого инструмента</label>
+      <label class="opt"><input type="radio" name="q8" value="1"> б) способность пород изнашивать контактирующие с ними поверхности</label>
+      <label class="opt"><input type="radio" name="q8" value="2"> в) энергоёмкость процесса дробления породы</label>
+      <label class="opt"><input type="radio" name="q8" value="3"> г) совокупность механических свойств горных пород, проявляющихся при разнообразных процессах добычи и переработки полезных ископаемых</label>
+    </div>
+    <div class="question" id="q9">
+      <p class="qtext"><b>Вопрос 9.</b> Что такое кавитация в горных породах:</p>
+      <label class="opt"><input type="radio" name="q9" value="0"> а) возникновение и схлапывание пузырьков газа или пара</label>
+      <label class="opt"><input type="radio" name="q9" value="1"> б) процесс образования микротрещин в горной породе при прохождении ультразвука</label>
+      <label class="opt"><input type="radio" name="q9" value="2"> в) процесс кристаллизации жидкости и образования твёрдых включений, которые затем растворяются при переходе в фазу растяжения</label>
+    </div>
+    <div class="question" id="q10">
+      <p class="qtext"><b>Вопрос 10.</b> Электрический пробой происходит тогда, когда в горной породе:</p>
+      <label class="opt"><input type="radio" name="q10" value="0"> а) происходят определённые химические изменения</label>
+      <label class="opt"><input type="radio" name="q10" value="1"> б) происходит нагрев с последующим уменьшением сопротивления</label>
+      <label class="opt"><input type="radio" name="q10" value="2"> в) образуются и накапливаются свободные носители тока — ионы, электроны</label>
+      <label class="opt"><input type="radio" name="q10" value="3"> г) происходит дегидратация минералов</label>
+    </div>
+    <div class="question" id="q11">
+      <p class="qtext"><b>Вопрос 11.</b> Тиксотропия — это:</p>
+      <label class="opt"><input type="radio" name="q11" value="0"> а) способность грунтов прилипать к поверхности инструмента</label>
+      <label class="opt"><input type="radio" name="q11" value="1"> б) полное или частичное разрушение структурных связей грунта под действием динамической нагрузки и последующее самопроизвольное их восстановление в покое</label>
+      <label class="opt"><input type="radio" name="q11" value="2"> в) разжижение влажных глинистых пород под действием упругих колебаний</label>
+      <label class="opt"><input type="radio" name="q11" value="3"> г) способность породы изнашивать контактирующие поверхности</label>
+    </div>
+    <div class="question" id="q12">
+      <p class="qtext"><b>Вопрос 12.</b> Вязкость это:</p>
+      <label class="opt"><input type="radio" name="q12" value="0"> а) свойства пород не оказывать сопротивление внешним силам</label>
+      <label class="opt"><input type="radio" name="q12" value="1"> б) свойства пород оказывать сопротивление внешним силам</label>
+      <label class="opt"><input type="radio" name="q12" value="2"> в) способность породы изнашивать контактирующие с ней поверхности</label>
+      <label class="opt"><input type="radio" name="q12" value="3"> г) свойства пород оказывать сопротивление внешним силам, стремящимся отделить куски породы от массива</label>
+    </div>
+    <div class="question" id="q13">
+      <p class="qtext"><b>Вопрос 13.</b> Из электрических эффектов кавитации основным является:</p>
+      <label class="opt"><input type="radio" name="q13" value="0"> а) ускорение реакций окисления</label>
+      <label class="opt"><input type="radio" name="q13" value="1"> б) дегазация расплавов</label>
+      <label class="opt"><input type="radio" name="q13" value="2"> в) диспергация твёрдых тел</label>
+      <label class="opt"><input type="radio" name="q13" value="3"> г) люминесценция жидкости</label>
+    </div>
+    <div class="question" id="q14">
+      <p class="qtext"><b>Вопрос 14.</b> Хрупкость это:</p>
+      <label class="opt"><input type="radio" name="q14" value="0"> а) динамическое разрушение породы после пластических деформаций</label>
+      <label class="opt"><input type="radio" name="q14" value="1"> б) не способность горных пород к разрушению под воздействием внешних сил</label>
+      <label class="opt"><input type="radio" name="q14" value="2"> в) способность горных пород к разрушению под воздействием внешних сил без заметных пластических деформаций</label>
+    </div>
+    <div class="question" id="q15">
+      <p class="qtext"><b>Вопрос 15.</b> Дробимость это:</p>
+      <label class="opt"><input type="radio" name="q15" value="0"> а) обобщающий параметр упругих, прочностных и пластических свойств пород, выражающий энергоёмкость процесса разрушения породы приложением к ней динамической нагрузки</label>
+      <label class="opt"><input type="radio" name="q15" value="1"> б) характеристика поведения породы в случае сложно напряжённого состояния</label>
+      <label class="opt"><input type="radio" name="q15" value="2"> в) совокупность механических свойств горных пород, которые проявляются при проведении разнообразных процессов добычи и переработки полезных ископаемых</label>
+    </div>
 
-<section id="gate">
-  <h3>Доступ к результатам — только преподаватель</h3>
-  <input type="password" id="passInput" placeholder="Пароль преподавателя">
-  <button type="button" onclick="unlock()">Показать результаты</button>
-  <span class="msg" id="gateMsg"></span>
-</section>
+  <div class="finish-block">
+    <button id="finishBtn" onclick="finishTest()">Завершить тест</button>
+    <div class="fio-error" id="fioError">Заполните поле «ФИО респондента»!</div>
+  </div>
 
-<section id="result" class="locked">
-  <h2>Результат</h2>
-  <p class="stat" id="nameLine"></p>
-  <p class="stat" id="scoreLine"></p>
-  <p class="stat" id="percentLine"></p>
-  <p class="grade" id="gradeLine"></p>
-  <div id="details" class="teacher"></div>
-</section>
+  <div class="result-block" id="resultBlock">
+    <h3>Результат теста</h3>
+    <p>ФИО респондента: <b id="rFio"></b></p>
+    <p>Верных ответов: <b id="rCorrect"></b>; неверных: <b id="rWrong"></b></p>
+    <p>Доля верных ответов: <b id="rPct"></b></p>
+    <p class="grade">Оценка: <span id="rGrade"></span></p>
+  </div>
 
+  <div class="teacher-block">
+    <h3>Для преподавателя</h3>
+    <p>Введите пароль, чтобы увидеть детальные ответы по вопросам:</p>
+    <input type="password" id="pw" placeholder="Пароль">
+    <button onclick="showDetails()">Показать</button>
+    <div class="pw-error" id="pwError">Неверный пароль!</div>
+    <div id="detailsWrap"></div>
+  </div>
+
+</div>
 <script>
-  const TEACHER_PASS = 'geologiya2026';
-  let unlocked = false;
-  function unlock() {
-    const inp = document.getElementById('passInput');
-    const msg = document.getElementById('gateMsg');
-    if (inp.value === TEACHER_PASS) {
-      unlocked = true;
-      document.getElementById('result').classList.remove('locked');
-      document.getElementById('checkBtn').disabled = false;
-      msg.textContent = '';
-      document.getElementById('gate').style.display = 'none';
-    } else {
-      msg.textContent = 'Неверный пароль';
-      inp.value = '';
-      inp.focus();
-    }
+var QUESTIONS = [
+  {
+    "text": "Статическое воздействие жидкости на горную породу приводит к:",
+    "options": [
+      "механическому разрушению и перемещению горных пород",
+      "набуханию, размягчению и растворению",
+      "дегазации и диспергации",
+      "коагуляции и тиксотропии"
+    ],
+    "correct": 1
+  },
+  {
+    "text": "Пределы пластичности это:",
+    "options": [
+      "значения влажности породы (в %), при которых происходит переход породы из хрупкого состояния в пластическое",
+      "значения влажности породы (в %), при которых происходит переход породы из пластического в текучее",
+      "значения влажности породы (в %), при которых происходит переход породы из хрупкого состояния в пластическое и из пластического в текучее",
+      "диапазон влажностей, в пределах которого порода находится в пластическом состоянии"
+    ],
+    "correct": 2
+  },
+  {
+    "text": "Дегидратация — это:",
+    "options": [
+      "удаление химически связанной воды из минералов и горных пород",
+      "удаление свободной воды при нагреве",
+      "разрушение минерала с выделением газообразной фазы",
+      "переход минералов из одной кристаллической формы в другую"
+    ],
+    "correct": 0
+  },
+  {
+    "text": "Разрыв жидкости при прохождении ультразвука происходит, когда внутреннее давление:",
+    "options": [
+      "становится больше статического давления",
+      "равно статическому давлению",
+      "становится больше атмосферного давления",
+      "становится ниже статического давления"
+    ],
+    "correct": 3
+  },
+  {
+    "text": "Скорость разрушения пород под воздействием ультразвука определяется прежде всего:",
+    "options": [
+      "их хрупкостью",
+      "их абразивностью",
+      "их вязкостью",
+      "их липкостью"
+    ],
+    "correct": 2
+  },
+  {
+    "text": "Коагуляция — это явление, при котором частицы породы в жидкости под действием ультразвука:",
+    "options": [
+      "разрушаются на более мелкие фрагменты",
+      "дегазируются и выделяют газ",
+      "совершают колебания, слипаются, укрупняются и оседают",
+      "переходят в текучее состояние"
+    ],
+    "correct": 2
+  },
+  {
+    "text": "Отличительными чертами теплового пробоя являются:",
+    "options": [
+      "образование свободных носителей тока под действием электрического поля",
+      "нагрев горных пород, относительная длительность процесса и зависимость пробивного напряжения от температуры",
+      "химические изменения в породе",
+      "мгновенный характер процесса и независимость от температуры"
+    ],
+    "correct": 1
+  },
+  {
+    "text": "Крепость горных пород — это:",
+    "options": [
+      "сопротивление пород внедрению в них острого инструмента",
+      "способность пород изнашивать контактирующие с ними поверхности",
+      "энергоёмкость процесса дробления породы",
+      "совокупность механических свойств горных пород, проявляющихся при разнообразных процессах добычи и переработки полезных ископаемых"
+    ],
+    "correct": 3
+  },
+  {
+    "text": "Что такое кавитация в горных породах:",
+    "options": [
+      "возникновение и схлапывание пузырьков газа или пара",
+      "процесс образования микротрещин в горной породе при прохождении ультразвука",
+      "процесс кристаллизации жидкости и образования твёрдых включений, которые затем растворяются при переходе в фазу растяжения"
+    ],
+    "correct": 0
+  },
+  {
+    "text": "Электрический пробой происходит тогда, когда в горной породе:",
+    "options": [
+      "происходят определённые химические изменения",
+      "происходит нагрев с последующим уменьшением сопротивления",
+      "образуются и накапливаются свободные носители тока — ионы, электроны",
+      "происходит дегидратация минералов"
+    ],
+    "correct": 2
+  },
+  {
+    "text": "Тиксотропия — это:",
+    "options": [
+      "способность грунтов прилипать к поверхности инструмента",
+      "полное или частичное разрушение структурных связей грунта под действием динамической нагрузки и последующее самопроизвольное их восстановление в покое",
+      "разжижение влажных глинистых пород под действием упругих колебаний",
+      "способность породы изнашивать контактирующие поверхности"
+    ],
+    "correct": 1
+  },
+  {
+    "text": "Вязкость это:",
+    "options": [
+      "свойства пород не оказывать сопротивление внешним силам",
+      "свойства пород оказывать сопротивление внешним силам",
+      "способность породы изнашивать контактирующие с ней поверхности",
+      "свойства пород оказывать сопротивление внешним силам, стремящимся отделить куски породы от массива"
+    ],
+    "correct": 1
+  },
+  {
+    "text": "Из электрических эффектов кавитации основным является:",
+    "options": [
+      "ускорение реакций окисления",
+      "дегазация расплавов",
+      "диспергация твёрдых тел",
+      "люминесценция жидкости"
+    ],
+    "correct": 3
+  },
+  {
+    "text": "Хрупкость это:",
+    "options": [
+      "динамическое разрушение породы после пластических деформаций",
+      "не способность горных пород к разрушению под воздействием внешних сил",
+      "способность горных пород к разрушению под воздействием внешних сил без заметных пластических деформаций"
+    ],
+    "correct": 2
+  },
+  {
+    "text": "Дробимость это:",
+    "options": [
+      "обобщающий параметр упругих, прочностных и пластических свойств пород, выражающий энергоёмкость процесса разрушения породы приложением к ней динамической нагрузки",
+      "характеристика поведения породы в случае сложно напряжённого состояния",
+      "совокупность механических свойств горных пород, которые проявляются при проведении разнообразных процессов добычи и переработки полезных ископаемых"
+    ],
+    "correct": 0
   }
+];
+var TIME_LIMIT = 15 * 60;
+var timeLeft = TIME_LIMIT;
+var finished = false;
+var timerId = setInterval(tick, 1000);
 
-  function check() {
-    if (!unlocked) { document.getElementById('gateMsg').textContent = 'Сначала введите пароль преподавателя'; return; }
-    const name = document.getElementById('fullName').value.trim();
-    document.getElementById('nameLine').textContent = name ? 'Респондент: ' + name : 'Респондент не указан';
+function tick() {
+  timeLeft--;
+  var m = Math.floor(timeLeft / 60), s = timeLeft % 60;
+  var bar = document.getElementById('timerBar');
+  bar.textContent = 'Осталось времени: ' + m + ':' + (s < 10 ? '0' : '') + s;
+  if (timeLeft <= 60) bar.classList.add('low');
+  if (timeLeft <= 0) { clearInterval(timerId); finishTest(true); }
+}
 
-    const form = document.getElementById('quiz');
-    let correct = 0, wrong = 0, total = 0;
-    const lines = [];
-    const qSections = form.querySelectorAll('.q');
-    qSections.forEach(sec => {
-      const h3 = sec.querySelector('h3');
-      const qNum = h3 ? h3.textContent.match(/^\d+/) : null;
-      const radios = sec.querySelectorAll('input[type=radio]');
-      let selected = null, right = null;
-      radios.forEach(r => {
-        if (r.checked) selected = r.value;
-        if (r.hasAttribute('data-correct')) right = r.value;
-      });
-      total++;
-      let status = '';
-      if (selected === right) { correct++; status = '✓ верно'; }
-      else { wrong++; status = '✗ неверно (правильный: ' + (right || '—') + ')'; }
-      lines.push('Вопрос ' + (qNum ? qNum[0] : '?') + ': ' + status);
-    });
-
-    document.getElementById('scoreLine').textContent = 'Верных: ' + correct + ', неверных: ' + wrong;
-    const pct = total ? Math.round(correct / total * 100) : 0;
-    document.getElementById('percentLine').textContent = 'Доля верных: ' + pct + '%';
-
-    let grade = '';
-    if (pct >= 81) grade = 'Отлично';
-    else if (pct >= 71) grade = 'Хорошо';
-    else if (pct >= 60) grade = 'Удовлетворительно';
-    else grade = 'Неудовлетворительно';
-    document.getElementById('gradeLine').textContent = 'Оценка: ' + grade;
-
-    document.getElementById('details').innerHTML =
-      '<h3>Ответы (видит только преподаватель)</h3><ul>' +
-      lines.map(l => '<li>' + l + '</li>').join('') + '</ul>';
-    document.body.classList.add('teacher-visible');
+function answers() {
+  var res = [];
+  for (var i = 0; i < QUESTIONS.length; i++) {
+    var chosen = -1;
+    var radios = document.getElementsByName('q' + (i + 1));
+    for (var j = 0; j < radios.length; j++) if (radios[j].checked) chosen = parseInt(radios[j].value);
+    res.push(chosen);
   }
+  return res;
+}
+
+function gradeFor(pct) {
+  if (pct >= 81) return 'Отлично';
+  if (pct >= 71) return 'Хорошо';
+  if (pct >= 60) return 'Удовлетворительно';
+  return 'Неудовлетворительно';
+}
+
+function finishTest(byTime) {
+  if (finished) return;
+  var fio = document.getElementById('fio').value.trim();
+  if (!fio) {
+    document.getElementById('fioError').style.display = 'block';
+    if (!byTime) return;
+  }
+  finished = true;
+  clearInterval(timerId);
+  var bar = document.getElementById('timerBar');
+  var m = Math.floor(Math.max(timeLeft,0) / 60), s = Math.max(timeLeft,0) % 60;
+  bar.textContent = 'Время истекло' + (byTime ? ' — тест завершён автоматически' : ' — тест завершён') + ' (' + m + ':' + (s < 10 ? '0' : '') + s + ')';
+
+  var ans = answers();
+  var correct = 0;
+  for (var i = 0; i < QUESTIONS.length; i++) if (ans[i] === QUESTIONS[i].correct) correct++;
+  var total = QUESTIONS.length;
+  var wrong = total - correct;
+  var pct = Math.round(correct / total * 100);
+  var grade = gradeFor(pct);
+
+  document.getElementById('fioError').style.display = 'none';
+  document.getElementById('rFio').textContent = fio || '—';
+  document.getElementById('rCorrect').textContent = correct;
+  document.getElementById('rWrong').textContent = wrong;
+  document.getElementById('rPct').textContent = pct + '%';
+  document.getElementById('rGrade').textContent = grade;
+  document.getElementById('resultBlock').style.display = 'block';
+  document.getElementById('finishBtn').disabled = true;
+  document.getElementById('resultBlock').scrollIntoView({behavior:'smooth'});
+}
+
+function showDetails() {
+  var pw = document.getElementById('pw').value;
+  if (pw !== 'argo') { document.getElementById('pwError').style.display = 'block'; return; }
+  document.getElementById('pwError').style.display = 'none';
+  var ans = answers();
+  var html = '<table class="details"><tr><th>№</th><th>Ваш ответ</th><th>Правильный ответ</th><th>Верно?</th></tr>';
+  var letters = 'абвгд';
+  for (var i = 0; i < QUESTIONS.length; i++) {
+    var q = QUESTIONS[i];
+    var given = ans[i] >= 0 ? letters[ans[i]] + ') ' + q.options[ans[i]] : '—';
+    var right = letters[q.correct] + ') ' + q.options[q.correct];
+    var ok = ans[i] === q.correct;
+    html += '<tr><td>' + (i + 1) + '</td><td>' + given + '</td><td>' + right +
+            '</td><td class="' + (ok ? 'ok">да' : 'bad">нет') + '</td></tr>';
+  }
+  html += '</table>';
+  document.getElementById('detailsWrap').innerHTML = html;
+}
 </script>
 </body>
 </html>
