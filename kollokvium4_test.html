@@ -1,503 +1,721 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-<meta charset="UTF-8">
+<meta charset="utf-8">
 <title>Коллоквиум 4 — тест</title>
 <style>
-  body { font-family: Arial, sans-serif; max-width: 860px; margin: 2rem auto; padding: 0 1rem; color: #222; }
-  .q { margin-bottom: 1.4rem; }
-  .q h3 { margin: 0 0 .4rem; }
-  .q ul { list-style: none; padding: 0; margin: 0; }
-  .q li { margin: .25rem 0; }
-  .q label { cursor: pointer; }
-  #result { margin-top: 2rem; padding: 1rem; border: 1px solid #ccc; background: #fafafa; }
-  #result h2 { margin-top: 0; }
-  .ok { color: #1a7f37; font-weight: bold; }
-  .wrong { color: #b00020; font-weight: bold; }
-  .teacher { display: none; }
-  .teacher-visible .teacher { display: block; }
-  .stat { font-size: 1.1rem; margin: .6rem 0; }
-  .grade { font-size: 1.3rem; font-weight: bold; margin-top: .8rem; }
-
-  #result.locked { display: none; }
-  #gate { margin: 1rem 0; padding: 1rem; border: 1px solid #999; background: #f4f4f4; }
-  #gate input { padding: .4rem; width: 240px; }
-  #gate button { padding: .4rem .8rem; }
-  #gate .msg { color: #b00020; margin-left: .6rem; }
-
-
-  #timerBox { position: sticky; top: 0; z-index: 5; background: #fff; padding: .5rem 0; border-bottom: 2px solid #333; font-size: 1.4rem; font-weight: bold; }
-  #timer.time-low { color: #b00020; }
-  .fio-msg { color: #b00020; font-weight: bold; margin-left: .6rem; }
+  body { font-family: Georgia, 'Times New Roman', serif; background:#f4f1ec; margin:0; padding:0 0 60px; color:#222; }
+  .wrap { max-width: 860px; margin: 0 auto; padding: 0 16px; }
+  header { background:#2c3e50; color:#fff; padding:22px 16px; text-align:center; }
+  header h1 { margin:0; font-size:26px; font-weight:normal; letter-spacing:.5px; }
+  header p { margin:6px 0 0; opacity:.85; font-size:14px; }
+  .timer-bar { position: sticky; top: 0; z-index: 10; background:#fff8e6; border-bottom:2px solid #d4b106;
+    padding:10px 16px; text-align:center; font-size:18px; font-weight:bold; color:#6b5900; }
+  .timer-bar.low { background:#fdecea; border-bottom-color:#c0392b; color:#c0392b; }
+  .fio-block { background:#fff; border:1px solid #d8d2c5; border-radius:8px; padding:16px 20px; margin:20px 0; }
+  .fio-block label { font-weight:bold; }
+  .fio-block input[type=text] { width:100%; max-width:480px; padding:8px 10px; font-size:16px;
+    border:1px solid #b9b19e; border-radius:5px; margin-top:6px; font-family:inherit; box-sizing:border-box; }
+  .question { background:#fff; border:1px solid #d8d2c5; border-radius:8px; padding:14px 20px; margin:14px 0; }
+  .qtext { margin:0 0 10px; font-size:17px; }
+  .opt { display:block; padding:5px 0 5px 26px; text-indent:-26px; line-height:1.45; cursor:pointer; }
+  .opt input { margin-right:8px; vertical-align:middle; }
+  .finish-block { background:#fff; border:2px solid #2c3e50; border-radius:8px; padding:18px 20px; margin:24px 0; text-align:center; }
+  .finish-block button { background:#2c3e50; color:#fff; font-size:18px; padding:12px 34px; border:none;
+    border-radius:6px; cursor:pointer; font-family:inherit; }
+  .finish-block button:hover:not(:disabled) { background:#1a252f; }
+  .finish-block button:disabled { background:#9aa7b0; cursor:not-allowed; }
+  .fio-error { color:#c0392b; font-weight:bold; margin-top:10px; display:none; }
+  .result-block { background:#eef7ee; border:2px solid #2e7d32; border-radius:8px; padding:16px 22px; margin:20px 0; display:none; }
+  .result-block h3 { margin:0 0 10px; color:#2e7d32; }
+  .result-block p { margin:5px 0; font-size:17px; }
+  .result-block .grade { font-size:20px; font-weight:bold; margin-top:8px; }
+  .teacher-block { background:#f9f3ff; border:1px dashed #8e44ad; border-radius:8px; padding:16px 20px; margin:30px 0; }
+  .teacher-block h3 { margin:0 0 8px; color:#6c3483; }
+  .teacher-block input[type=password] { padding:7px 10px; border:1px solid #b39ddb; border-radius:5px; font-size:15px; }
+  .teacher-block button { padding:7px 16px; margin-left:8px; border:none; border-radius:5px; background:#8e44ad; color:#fff; cursor:pointer; font-family:inherit; }
+  .pw-error { color:#c0392b; margin-top:8px; display:none; }
+  table.details { border-collapse:collapse; width:100%; margin-top:14px; font-size:15px; }
+  table.details th, table.details td { border:1px solid #c4b7d8; padding:7px 10px; text-align:left; vertical-align:top; }
+  table.details th { background:#ede4f7; }
+  .ok { color:#2e7d32; font-weight:bold; }
+  .bad { color:#c0392b; font-weight:bold; }
 </style>
 </head>
 <body>
-<h1>Коллоквиум 4. Напряжения, деформации, разрушение и упругие волны в горных породах</h1>
+<header>
+  <h1>Коллоквиум 4 — тест</h1>
+  <p>Физика горных пород и процессов</p>
+</header>
+<div class="timer-bar" id="timerBar">Осталось времени: 30:00</div>
+<div class="fio-block">
+    <label for="fio">ФИО респондента:</label><br>
+    <input type="text" id="fio" placeholder="Введите фамилию, имя, группу">
+  </div>
 
-<div id="timerBox">Осталось времени: <span id="timer">15:00</span></div>
+    <div class="question" id="q1">
+      <p class="qtext"><b>Вопрос 1.</b> Что называется напряжением в горных породах?</p>
+      <label class="opt"><input type="radio" name="q1" value="0"> а) Объёмная плотность внутренних сил</label>
+      <label class="opt"><input type="radio" name="q1" value="1"> б) Поверхностная плотность внутренних сил</label>
+      <label class="opt"><input type="radio" name="q1" value="2"> в) Линейная плотность внутренних сил</label>
+    </div>
+    <div class="question" id="q2">
+      <p class="qtext"><b>Вопрос 2.</b> Какие напряжения направлены перпендикулярно к площадке?</p>
+      <label class="opt"><input type="radio" name="q2" value="0"> а) Нормальные (σ)</label>
+      <label class="opt"><input type="radio" name="q2" value="1"> б) Касательные (τ)</label>
+      <label class="opt"><input type="radio" name="q2" value="2"> в) Остаточные</label>
+    </div>
+    <div class="question" id="q3">
+      <p class="qtext"><b>Вопрос 3.</b> Какое напряжённое состояние возникает при действии внешних сил по трём осям?</p>
+      <label class="opt"><input type="radio" name="q3" value="0"> а) Одноосное</label>
+      <label class="opt"><input type="radio" name="q3" value="1"> б) Плоское</label>
+      <label class="opt"><input type="radio" name="q3" value="2"> в) Объёмное</label>
+    </div>
+    <div class="question" id="q4">
+      <p class="qtext"><b>Вопрос 4.</b> При каком угле α касательные напряжения отсутствуют, а нормальные максимальны?</p>
+      <label class="opt"><input type="radio" name="q4" value="0"> а) α = 0°, sin α = 0 и τ = 0</label>
+      <label class="opt"><input type="radio" name="q4" value="1"> б) α = 45°, sin 2α = 1 и σ = τ = max</label>
+      <label class="opt"><input type="radio" name="q4" value="2"> в) α = 90°, cos α = 0 и σ = τ = 0</label>
+    </div>
+    <div class="question" id="q5">
+      <p class="qtext"><b>Вопрос 5.</b> Какие напряжения возникают при неоднородном нагреве пород?</p>
+      <label class="opt"><input type="radio" name="q5" value="0"> а) Остаточные</label>
+      <label class="opt"><input type="radio" name="q5" value="1"> б) Термические</label>
+      <label class="opt"><input type="radio" name="q5" value="2"> в) Первичные</label>
+    </div>
+    <div class="question" id="q6">
+      <p class="qtext"><b>Вопрос 6.</b> При каком угле α напряжения в площадке отсутствуют вообще?</p>
+      <label class="opt"><input type="radio" name="q6" value="0"> а) α = 0°</label>
+      <label class="opt"><input type="radio" name="q6" value="1"> б) α = 45°</label>
+      <label class="opt"><input type="radio" name="q6" value="2"> в) α = 90°</label>
+    </div>
+    <div class="question" id="q7">
+      <p class="qtext"><b>Вопрос 7.</b> Какие напряжения возникают при неравномерном распределении напряжений из-за местной текучести материала после снятия воздействующего поля?</p>
+      <label class="opt"><input type="radio" name="q7" value="0"> а) Касательные</label>
+      <label class="opt"><input type="radio" name="q7" value="1"> б) Остаточные</label>
+      <label class="opt"><input type="radio" name="q7" value="2"> в) Главные</label>
+    </div>
+    <div class="question" id="q8">
+      <p class="qtext"><b>Вопрос 8.</b> Деформации, соответствующие нормальным напряжениям, выражаются через:</p>
+      <label class="opt"><input type="radio" name="q8" value="0"> а) Угол сдвига граней образца</label>
+      <label class="opt"><input type="radio" name="q8" value="1"> б) Относительное изменение линейных размеров образца</label>
+      <label class="opt"><input type="radio" name="q8" value="2"> в) Относительное изменение поперечных размеров образца</label>
+    </div>
+    <div class="question" id="q9">
+      <p class="qtext"><b>Вопрос 9.</b> Какова характерная черта пластических деформаций?</p>
+      <label class="opt"><input type="radio" name="q9" value="0"> а) Полное восстановление формы после снятия нагрузки</label>
+      <label class="opt"><input type="radio" name="q9" value="1"> б) Необратимость после снятия нагрузки</label>
+      <label class="opt"><input type="radio" name="q9" value="2"> в) Полное восстановление размеров после снятия нагрузки</label>
+    </div>
+    <div class="question" id="q10">
+      <p class="qtext"><b>Вопрос 10.</b> Что называется пределом упругости?</p>
+      <label class="opt"><input type="radio" name="q10" value="0"> а) Напряжение, при котором происходит восстановление породы</label>
+      <label class="opt"><input type="radio" name="q10" value="1"> б) Напряжение, при котором упругая деформация переходит в пластическую</label>
+      <label class="opt"><input type="radio" name="q10" value="2"> в) Минимальное напряжение, выдерживаемое породой при нагрузке</label>
+    </div>
+    <div class="question" id="q11">
+      <p class="qtext"><b>Вопрос 11.</b> Чем характеризуются динамические упругие свойства породы?</p>
+      <label class="opt"><input type="radio" name="q11" value="0"> а) Длительным воздействием нагрузки</label>
+      <label class="opt"><input type="radio" name="q11" value="1"> б) Мгновенными воздействиями (взрывание, ударное бурение)</label>
+      <label class="opt"><input type="radio" name="q11" value="2"> в) Постоянным давлением</label>
+    </div>
+    <div class="question" id="q12">
+      <p class="qtext"><b>Вопрос 12.</b> Показатель, вычисленный по сумме упругих и остаточных деформаций, называется:</p>
+      <label class="opt"><input type="radio" name="q12" value="0"> а) Модулем упругости</label>
+      <label class="opt"><input type="radio" name="q12" value="1"> б) Пределом текучести</label>
+      <label class="opt"><input type="radio" name="q12" value="2"> в) Модулем деформируемости</label>
+    </div>
+    <div class="question" id="q13">
+      <p class="qtext"><b>Вопрос 13.</b> Какой механизм пластической деформации наиболее вероятен в гп?</p>
+      <label class="opt"><input type="radio" name="q13" value="0"> а) Внутризеренное скольжение</label>
+      <label class="opt"><input type="radio" name="q13" value="1"> б) Межзеренное скольжение</label>
+      <label class="opt"><input type="radio" name="q13" value="2"> в) Разрушение кристаллической решётки</label>
+    </div>
+    <div class="question" id="q14">
+      <p class="qtext"><b>Вопрос 14.</b> С чем связано внутризеренное скольжение?</p>
+      <label class="opt"><input type="radio" name="q14" value="0"> а) С движением дислокаций</label>
+      <label class="opt"><input type="radio" name="q14" value="1"> б) С перемещением зёрен относительно друг друга</label>
+      <label class="opt"><input type="radio" name="q14" value="2"> в) С ростом трещин</label>
+    </div>
+    <div class="question" id="q15">
+      <p class="qtext"><b>Вопрос 15.</b> От чего зависит пластичность горных пород?</p>
+      <label class="opt"><input type="radio" name="q15" value="0"> а) От минерального состава</label>
+      <label class="opt"><input type="radio" name="q15" value="1"> б) От пористости</label>
+      <label class="opt"><input type="radio" name="q15" value="2"> в) От плотности</label>
+    </div>
+    <div class="question" id="q16">
+      <p class="qtext"><b>Вопрос 16.</b> Что происходит с пластичностью скальных пород при повышении температуры и всестороннего давления?</p>
+      <label class="opt"><input type="radio" name="q16" value="0"> а) Уменьшается</label>
+      <label class="opt"><input type="radio" name="q16" value="1"> б) Не изменяется</label>
+      <label class="opt"><input type="radio" name="q16" value="2"> в) Увеличивается</label>
+    </div>
+    <div class="question" id="q17">
+      <p class="qtext"><b>Вопрос 17.</b> Что отображают предельные круги Мора?</p>
+      <label class="opt"><input type="radio" name="q17" value="0"> а) Упругие деформации породы</label>
+      <label class="opt"><input type="radio" name="q17" value="1"> б) Предельные напряжённые состояния, при которых начинается пластическое течение или хрупкое разрушение</label>
+      <label class="opt"><input type="radio" name="q17" value="2"> в) Скорость распространения упругих волн</label>
+    </div>
+    <div class="question" id="q18">
+      <p class="qtext"><b>Вопрос 18.</b> Как угол внутреннего трения зависит от содержания глинистых частиц и влажности гп?</p>
+      <label class="opt"><input type="radio" name="q18" value="0"> а) Увеличивается</label>
+      <label class="opt"><input type="radio" name="q18" value="1"> б) Уменьшается</label>
+      <label class="opt"><input type="radio" name="q18" value="2"> в) Не изменяется</label>
+    </div>
+    <div class="question" id="q19">
+      <p class="qtext"><b>Вопрос 19.</b> Какой тип разрушения является, как правило, хрупким и возникает в результате приложения растягивающих нагрузок?</p>
+      <label class="opt"><input type="radio" name="q19" value="0"> а) Разрушение сдвигом</label>
+      <label class="opt"><input type="radio" name="q19" value="1"> б) Разрушение отрывом</label>
+      <label class="opt"><input type="radio" name="q19" value="2"> в) Вязкое разрушение</label>
+    </div>
+    <div class="question" id="q20">
+      <p class="qtext"><b>Вопрос 20.</b> Поверхность разрушения при отрыве ориентирована:</p>
+      <label class="opt"><input type="radio" name="q20" value="0"> а) Под углом более 45° к направлению главных напряжений</label>
+      <label class="opt"><input type="radio" name="q20" value="1"> б) Параллельно направлению действия силы</label>
+      <label class="opt"><input type="radio" name="q20" value="2"> в) Нормально к растягивающему главному напряжению</label>
+    </div>
+    <div class="question" id="q21">
+      <p class="qtext"><b>Вопрос 21.</b> Какой вид разрушения сопровождается значительным пластическим деформированием?</p>
+      <label class="opt"><input type="radio" name="q21" value="0"> а) Вязкое</label>
+      <label class="opt"><input type="radio" name="q21" value="1"> б) Хрупкое</label>
+      <label class="opt"><input type="radio" name="q21" value="2"> в) Отрывом</label>
+    </div>
+    <div class="question" id="q22">
+      <p class="qtext"><b>Вопрос 22.</b> За счёт чего поддерживается движение трещины при хрупком разрушении?</p>
+      <label class="opt"><input type="radio" name="q22" value="0"> а) За счёт внешней нагрузки</label>
+      <label class="opt"><input type="radio" name="q22" value="1"> б) За счёт потребления накопленной потенциальной энергии деформаций</label>
+      <label class="opt"><input type="radio" name="q22" value="2"> в) За счёт роста температуры</label>
+    </div>
+    <div class="question" id="q23">
+      <p class="qtext"><b>Вопрос 23.</b> Как называется явление постепенного роста деформации породы во времени при постоянном напряжении?</p>
+      <label class="opt"><input type="radio" name="q23" value="0"> а) Релаксация напряжений</label>
+      <label class="opt"><input type="radio" name="q23" value="1"> б) Ползучесть (крип)</label>
+      <label class="opt"><input type="radio" name="q23" value="2"> в) Переползание</label>
+    </div>
+    <div class="question" id="q24">
+      <p class="qtext"><b>Вопрос 24.</b> Что такое релаксация напряжений?</p>
+      <label class="opt"><input type="radio" name="q24" value="0"> а) Постепенный рост деформации при постоянном напряжении</label>
+      <label class="opt"><input type="radio" name="q24" value="1"> б) Постепенное снижение напряжений при постоянной деформации</label>
+      <label class="opt"><input type="radio" name="q24" value="2"> в) Перемещение дислокаций перпендикулярно к плоскости скольжения</label>
+    </div>
+    <div class="question" id="q25">
+      <p class="qtext"><b>Вопрос 25.</b> Что представляет собой переползание?</p>
+      <label class="opt"><input type="radio" name="q25" value="0"> а) Перемещение дислокаций перпендикулярно к плоскости скольжения</label>
+      <label class="opt"><input type="radio" name="q25" value="1"> б) Перемещение дислокаций вдоль плоскости скольжения</label>
+      <label class="opt"><input type="radio" name="q25" value="2"> в) Постепенное снижение напряжений</label>
+    </div>
+    <div class="question" id="q26">
+      <p class="qtext"><b>Вопрос 26.</b> Что происходит с упругими деформациями при релаксации?</p>
+      <label class="opt"><input type="radio" name="q26" value="0"> а) Они остаются неизменными</label>
+      <label class="opt"><input type="radio" name="q26" value="1"> б) Они постепенно переходят в пластические</label>
+      <label class="opt"><input type="radio" name="q26" value="2"> в) Они полностью исчезают</label>
+    </div>
+    <div class="question" id="q27">
+      <p class="qtext"><b>Вопрос 27.</b> Как соотносятся ползучесть и релаксация?</p>
+      <label class="opt"><input type="radio" name="q27" value="0"> а) Это два разных процесса</label>
+      <label class="opt"><input type="radio" name="q27" value="1"> б) Это два проявления одного и того же реологического процесса</label>
+      <label class="opt"><input type="radio" name="q27" value="2"> в) Релаксация является частным случаем ползучести</label>
+    </div>
+    <div class="question" id="q28">
+      <p class="qtext"><b>Вопрос 28.</b> Какие волны вызваны ударом, взрывом, землетрясением и быстро затухают, распространяясь в земной коре?</p>
+      <label class="opt"><input type="radio" name="q28" value="0"> а) Продольные волны</label>
+      <label class="opt"><input type="radio" name="q28" value="1"> б) Сейсмические волны</label>
+      <label class="opt"><input type="radio" name="q28" value="2"> в) Волны Рэлея</label>
+    </div>
+    <div class="question" id="q29">
+      <p class="qtext"><b>Вопрос 29.</b> В каких средах распространяются продольные упругие волны?</p>
+      <label class="opt"><input type="radio" name="q29" value="0"> а) Только в твёрдых телах</label>
+      <label class="opt"><input type="radio" name="q29" value="1"> б) Только в жидкостях и газах</label>
+      <label class="opt"><input type="radio" name="q29" value="2"> в) В газах, жидкостях и твёрдых телах</label>
+    </div>
+    <div class="question" id="q30">
+      <p class="qtext"><b>Вопрос 30.</b> В каком случае волны называются волнами Лява?</p>
+      <label class="opt"><input type="radio" name="q30" value="0"> а) Если частицы колеблются в вертикальной плоскости</label>
+      <label class="opt"><input type="radio" name="q30" value="1"> б) Если частицы колеблются в горизонтальной плоскости</label>
+      <label class="opt"><input type="radio" name="q30" value="2"> в) Если частицы колеблются перпендикулярно направлению распространения</label>
+    </div>
+    <div class="question" id="q31">
+      <p class="qtext"><b>Вопрос 31.</b> Какие волны присущи только твёрдым телам?</p>
+      <label class="opt"><input type="radio" name="q31" value="0"> а) Продольные</label>
+      <label class="opt"><input type="radio" name="q31" value="1"> б) Поперечные</label>
+      <label class="opt"><input type="radio" name="q31" value="2"> в) Сейсмические</label>
+    </div>
+    <div class="question" id="q32">
+      <p class="qtext"><b>Вопрос 32.</b> Как называются поверхностные волны, если частицы колеблются в вертикальной плоскости?</p>
+      <label class="opt"><input type="radio" name="q32" value="0"> а) Волны Лява</label>
+      <label class="opt"><input type="radio" name="q32" value="1"> б) Поверхностные волны</label>
+      <label class="opt"><input type="radio" name="q32" value="2"> в) Волны Рэлея</label>
+    </div>
+    <div class="question" id="q33">
+      <p class="qtext"><b>Вопрос 33.</b> Какие параметры относятся к акустическим параметрам горных пород?</p>
+      <label class="opt"><input type="radio" name="q33" value="0"> а) Только скорости распространения упругих волн</label>
+      <label class="opt"><input type="radio" name="q33" value="1"> б) Скорости распространения, коэффициенты поглощения, отражения, преломления и волновое сопротивление</label>
+      <label class="opt"><input type="radio" name="q33" value="2"> в) Только коэффициент поглощения и скорость</label>
+    </div>
+    <div class="question" id="q34">
+      <p class="qtext"><b>Вопрос 34.</b> В каких породах коэффициент поглощения упругих колебаний всегда больше?</p>
+      <label class="opt"><input type="radio" name="q34" value="0"> а) В породах с меньшей скоростью упругих колебаний</label>
+      <label class="opt"><input type="radio" name="q34" value="1"> б) В породах с большей скоростью упругих колебаний</label>
+      <label class="opt"><input type="radio" name="q34" value="2"> в) Коэффициент поглощения не зависит от скорости</label>
+    </div>
+    <div class="question" id="q35">
+      <p class="qtext"><b>Вопрос 35.</b> Коэффициент отражения это…</p>
+      <label class="opt"><input type="radio" name="q35" value="0"> а) Отношение энергии падающей волны к энергии отражённой</label>
+      <label class="opt"><input type="radio" name="q35" value="1"> б) Отношение энергии отражённой волны к энергии падающей волны</label>
+      <label class="opt"><input type="radio" name="q35" value="2"> в) Отношение скоростей отражённой и падающей волн</label>
+    </div>
+    <div class="question" id="q36">
+      <p class="qtext"><b>Вопрос 36.</b> Что такое пластовая скорость?</p>
+      <label class="opt"><input type="radio" name="q36" value="0"> а) Скорость распространения преломленной волны вдоль границы пласта</label>
+      <label class="opt"><input type="radio" name="q36" value="1"> б) Истинная скорость распространения упругих волн в каждом пласте геологического разреза</label>
+      <label class="opt"><input type="radio" name="q36" value="2"> в) Скорость, вычисленная без учёта реального пути волны в пласте</label>
+    </div>
+    <div class="question" id="q37">
+      <p class="qtext"><b>Вопрос 37.</b> Что такое кажущаяся скорость упругих волн?</p>
+      <label class="opt"><input type="radio" name="q37" value="0"> а) Истинная скорость в каждом пласте</label>
+      <label class="opt"><input type="radio" name="q37" value="1"> б) Скорость распространения преломленной волны вдоль преломляющей упругую волну границы</label>
+      <label class="opt"><input type="radio" name="q37" value="2"> в) Скорость, вычисленная делением расстояния от пункта возбуждения до изучаемой точки на время прихода волны без учёта реального пути</label>
+    </div>
+  <div class="finish-block">
+    <button id="finishBtn" onclick="finishTest()">Завершить тест</button>
+    <div class="fio-error" id="fioError">Заполните поле «ФИО респондента»!</div>
+  </div>
 
-<section class="q">
-  <h3>ФИО респондента</h3>
-  <input type="text" id="fullName" placeholder="Фамилия Имя Отчество" style="width:100%;padding:.4rem;">
-</section>
+  <div class="result-block" id="resultBlock">
+    <h3>Результат теста</h3>
+    <p>ФИО респондента: <b id="rFio"></b></p>
+    <p>Верных ответов: <b id="rCorrect"></b>; неверных: <b id="rWrong"></b></p>
+    <p>Доля верных ответов: <b id="rPct"></b></p>
+    <p class="grade">Оценка: <span id="rGrade"></span></p>
+  </div>
 
-<form id="quiz">
-<!-- 1 -->
-<section class="q">
-  <h3>1. Что называется напряжением в горных породах?</h3>
-  <ul>
-    <li><label><input type="radio" name="q1" value="а"> а) Объёмная плотность внутренних сил</label></li>
-    <li><label><input type="radio" name="q1" value="б" data-correct> б) Поверхностная плотность внутренних сил</label></li>
-    <li><label><input type="radio" name="q1" value="в"> в) Линейная плотность внутренних сил</label></li>
-  </ul>
-</section>
-<!-- 2 -->
-<section class="q">
-  <h3>2. Какие напряжения направлены перпендикулярно к площадке?</h3>
-  <ul>
-    <li><label><input type="radio" name="q2" value="а" data-correct> а) Нормальные (σ)</label></li>
-    <li><label><input type="radio" name="q2" value="б"> б) Касательные (τ)</label></li>
-    <li><label><input type="radio" name="q2" value="в"> в) Остаточные</label></li>
-  </ul>
-</section>
-<!-- 3 -->
-<section class="q">
-  <h3>3. Какое напряжённое состояние возникает при действии внешних сил по трём осям?</h3>
-  <ul>
-    <li><label><input type="radio" name="q3" value="а"> а) Одноосное</label></li>
-    <li><label><input type="radio" name="q3" value="б"> б) Плоское</label></li>
-    <li><label><input type="radio" name="q3" value="в" data-correct> в) Объёмное</label></li>
-  </ul>
-</section>
-<!-- 4 -->
-<section class="q">
-  <h3>4. При каком угле α касательные напряжения отсутствуют, а нормальные максимальны?</h3>
-  <ul>
-    <li><label><input type="radio" name="q4" value="а" data-correct> а) α = 0°: sin α = 0 и τ = 0</label></li>
-    <li><label><input type="radio" name="q4" value="б"> б) α = 45°: sin 2α = 1 и σ = τ = max</label></li>
-    <li><label><input type="radio" name="q4" value="в"> в) α = 90°: cos α = 0 и σ = τ = 0</label></li>
-  </ul>
-</section>
-<!-- 5 -->
-<section class="q">
-  <h3>5. Какие напряжения возникают при неоднородном нагреве пород?</h3>
-  <ul>
-    <li><label><input type="radio" name="q5" value="а"> а) Остаточные</label></li>
-    <li><label><input type="radio" name="q5" value="б" data-correct> б) Термические</label></li>
-    <li><label><input type="radio" name="q5" value="в"> в) Первичные</label></li>
-  </ul>
-</section>
-<!-- 6 -->
-<section class="q">
-  <h3>6. При каком угле α напряжения в площадке отсутствуют вообще?</h3>
-  <ul>
-    <li><label><input type="radio" name="q6" value="а"> а) α = 0°</label></li>
-    <li><label><input type="radio" name="q6" value="б"> б) α = 45°</label></li>
-    <li><label><input type="radio" name="q6" value="в" data-correct> в) α = 90°</label></li>
-  </ul>
-</section>
-<!-- 7 -->
-<section class="q">
-  <h3>7. Какие напряжения возникают при неравномерном распределении напряжений из-за местной текучести материала после снятия воздействующего поля?</h3>
-  <ul>
-    <li><label><input type="radio" name="q7" value="а"> а) Касательные</label></li>
-    <li><label><input type="radio" name="q7" value="б" data-correct> б) Остаточные</label></li>
-    <li><label><input type="radio" name="q7" value="в"> в) Главные</label></li>
-  </ul>
-</section>
-<!-- 8 -->
-<section class="q">
-  <h3>8. Деформации, соответствующие нормальным напряжениям, выражаются через:</h3>
-  <ul>
-    <li><label><input type="radio" name="q8" value="а"> а) Угол сдвига граней образца</label></li>
-    <li><label><input type="radio" name="q8" value="б" data-correct> б) Относительное изменение линейных размеров образца</label></li>
-    <li><label><input type="radio" name="q8" value="в"> в) Относительное изменение поперечных размеров образца</label></li>
-  </ul>
-</section>
-<!-- 9 -->
-<section class="q">
-  <h3>9. Какова характерная черта пластических деформаций?</h3>
-  <ul>
-    <li><label><input type="radio" name="q9" value="а"> а) Полное восстановление формы после снятия нагрузки</label></li>
-    <li><label><input type="radio" name="q9" value="б" data-correct> б) Необратимость после снятия нагрузки</label></li>
-    <li><label><input type="radio" name="q9" value="в"> в) Полное восстановление размеров после снятия нагрузки</label></li>
-  </ul>
-</section>
-<!-- 10 -->
-<section class="q">
-  <h3>10. Что называется пределом упругости?</h3>
-  <ul>
-    <li><label><input type="radio" name="q10" value="а"> а) Напряжение, при котором происходит восстановление породы</label></li>
-    <li><label><input type="radio" name="q10" value="б" data-correct> б) Напряжение, при котором упругая деформация переходит в пластическую</label></li>
-    <li><label><input type="radio" name="q10" value="в"> в) Минимальное напряжение, выдерживаемое породой при нагрузке</label></li>
-  </ul>
-</section>
-<!-- 11 -->
-<section class="q">
-  <h3>11. Чем характеризуются динамические упругие свойства породы?</h3>
-  <ul>
-    <li><label><input type="radio" name="q11" value="а"> а) Длительным воздействием нагрузки</label></li>
-    <li><label><input type="radio" name="q11" value="б" data-correct> б) Мгновенными воздействиями (взрывание, ударное бурение)</label></li>
-    <li><label><input type="radio" name="q11" value="в"> в) Постоянным давлением</label></li>
-  </ul>
-</section>
-<!-- 12 -->
-<section class="q">
-  <h3>12. Показатель, вычисленный по сумме упругих и остаточных деформаций, называется:</h3>
-  <ul>
-    <li><label><input type="radio" name="q12" value="а"> а) Модулем упругости</label></li>
-    <li><label><input type="radio" name="q12" value="б"> б) Пределом текучести</label></li>
-    <li><label><input type="radio" name="q12" value="в" data-correct> в) Модулем деформируемости</label></li>
-  </ul>
-</section>
-<!-- 13 -->
-<section class="q">
-  <h3>13. Какой механизм пластической деформации наиболее вероятен в гп?</h3>
-  <ul>
-    <li><label><input type="radio" name="q13" value="а"> а) Внутризеренное скольжение</label></li>
-    <li><label><input type="radio" name="q13" value="б" data-correct> б) Межзеренное скольжение</label></li>
-    <li><label><input type="radio" name="q13" value="в"> в) Разрушение кристаллической решётки</label></li>
-  </ul>
-</section>
-<!-- 14 -->
-<section class="q">
-  <h3>14. С чем связано внутризеренное скольжение?</h3>
-  <ul>
-    <li><label><input type="radio" name="q14" value="а" data-correct> а) С движением дислокаций</label></li>
-    <li><label><input type="radio" name="q14" value="б"> б) С перемещением зёрен относительно друг друга</label></li>
-    <li><label><input type="radio" name="q14" value="в"> в) С ростом трещин</label></li>
-  </ul>
-</section>
-<!-- 15 -->
-<section class="q">
-  <h3>15. От чего зависит пластичность горных пород?</h3>
-  <ul>
-    <li><label><input type="radio" name="q15" value="а" data-correct> а) От минерального состава</label></li>
-    <li><label><input type="radio" name="q15" value="б"> б) От пористости</label></li>
-    <li><label><input type="radio" name="q15" value="в"> в) От плотности</label></li>
-  </ul>
-</section>
-<!-- 16 -->
-<section class="q">
-  <h3>16. Что происходит с пластичностью скальных пород при повышении температуры и всестороннего давления?</h3>
-  <ul>
-    <li><label><input type="radio" name="q16" value="а"> а) Уменьшается</label></li>
-    <li><label><input type="radio" name="q16" value="б"> б) Не изменяется</label></li>
-    <li><label><input type="radio" name="q16" value="в" data-correct> в) Увеличивается</label></li>
-  </ul>
-</section>
-<!-- 17 -->
-<section class="q">
-  <h3>17. Что отображают предельные круги Мора?</h3>
-  <ul>
-    <li><label><input type="radio" name="q17" value="а"> а) Упругие деформации породы</label></li>
-    <li><label><input type="radio" name="q17" value="б" data-correct> б) Предельные напряжённые состояния, при которых начинается пластическое течение или хрупкое разрушение</label></li>
-    <li><label><input type="radio" name="q17" value="в"> в) Скорость распространения упругих волн</label></li>
-  </ul>
-</section>
-<!-- 18 -->
-<section class="q">
-  <h3>18. Как угол внутреннего трения зависит от содержания глинистых частиц и влажности гп?</h3>
-  <ul>
-    <li><label><input type="radio" name="q18" value="а"> а) Увеличивается</label></li>
-    <li><label><input type="radio" name="q18" value="б" data-correct> б) Уменьшается</label></li>
-    <li><label><input type="radio" name="q18" value="в"> в) Не изменяется</label></li>
-  </ul>
-</section>
-<!-- 19 -->
-<section class="q">
-  <h3>19. Какой тип разрушения является, как правило, хрупким и возникает в результате приложения растягивающих нагрузок?</h3>
-  <ul>
-    <li><label><input type="radio" name="q19" value="а"> а) Разрушение сдвигом</label></li>
-    <li><label><input type="radio" name="q19" value="б" data-correct> б) Разрушение отрывом</label></li>
-    <li><label><input type="radio" name="q19" value="в"> в) Вязкое разрушение</label></li>
-  </ul>
-</section>
-<!-- 20 -->
-<section class="q">
-  <h3>20. Поверхность разрушения при отрыве ориентирована:</h3>
-  <ul>
-    <li><label><input type="radio" name="q20" value="а"> а) Под углом более 45° к направлению главных напряжений</label></li>
-    <li><label><input type="radio" name="q20" value="б"> б) Параллельно направлению действия силы</label></li>
-    <li><label><input type="radio" name="q20" value="в" data-correct> в) Нормально к растягивающему главному напряжению</label></li>
-  </ul>
-</section>
-<!-- 21 -->
-<section class="q">
-  <h3>21. Какой вид разрушения сопровождается значительным пластическим деформированием?</h3>
-  <ul>
-    <li><label><input type="radio" name="q21" value="а" data-correct> а) Вязкое</label></li>
-    <li><label><input type="radio" name="q21" value="б"> б) Хрупкое</label></li>
-    <li><label><input type="radio" name="q21" value="в"> в) Отрывом</label></li>
-  </ul>
-</section>
-<!-- 22 -->
-<section class="q">
-  <h3>22. За счёт чего поддерживается движение трещины при хрупком разрушении?</h3>
-  <ul>
-    <li><label><input type="radio" name="q22" value="а"> а) За счёт внешней нагрузки</label></li>
-    <li><label><input type="radio" name="q22" value="б" data-correct> б) За счёт потребления накопленной потенциальной энергии деформаций</label></li>
-    <li><label><input type="radio" name="q22" value="в"> в) За счёт роста температуры</label></li>
-  </ul>
-</section>
-<!-- 23 -->
-<section class="q">
-  <h3>23. Как называется явление постепенного роста деформации породы во времени при постоянном напряжении?</h3>
-  <ul>
-    <li><label><input type="radio" name="q23" value="а"> а) Релаксация напряжений</label></li>
-    <li><label><input type="radio" name="q23" value="б" data-correct> б) Ползучесть (крип)</label></li>
-    <li><label><input type="radio" name="q23" value="в"> в) Переползание</label></li>
-  </ul>
-</section>
-<!-- 24 -->
-<section class="q">
-  <h3>24. Что такое релаксация напряжений?</h3>
-  <ul>
-    <li><label><input type="radio" name="q24" value="а"> а) Постепенный рост деформации при постоянном напряжении</label></li>
-    <li><label><input type="radio" name="q24" value="б" data-correct> б) Постепенное снижение напряжений при постоянной деформации</label></li>
-    <li><label><input type="radio" name="q24" value="в"> в) Перемещение дислокаций перпендикулярно к плоскости скольжения</label></li>
-  </ul>
-</section>
-<!-- 25 -->
-<section class="q">
-  <h3>25. Что представляет собой переползание?</h3>
-  <ul>
-    <li><label><input type="radio" name="q25" value="а" data-correct> а) Перемещение дислокаций перпендикулярно к плоскости скольжения</label></li>
-    <li><label><input type="radio" name="q25" value="б"> б) Перемещение дислокаций вдоль плоскости скольжения</label></li>
-    <li><label><input type="radio" name="q25" value="в"> в) Постепенное снижение напряжений</label></li>
-  </ul>
-</section>
-<!-- 26 -->
-<section class="q">
-  <h3>26. Что происходит с упругими деформациями при релаксации?</h3>
-  <ul>
-    <li><label><input type="radio" name="q26" value="а"> а) Они остаются неизменными</label></li>
-    <li><label><input type="radio" name="q26" value="б" data-correct> б) Они постепенно переходят в пластические</label></li>
-    <li><label><input type="radio" name="q26" value="в"> в) Они полностью исчезают</label></li>
-  </ul>
-</section>
-<!-- 27 -->
-<section class="q">
-  <h3>27. Как соотносятся ползучесть и релаксация?</h3>
-  <ul>
-    <li><label><input type="radio" name="q27" value="а"> а) Это два разных процесса</label></li>
-    <li><label><input type="radio" name="q27" value="б" data-correct> б) Это два проявления одного и того же реологического процесса</label></li>
-    <li><label><input type="radio" name="q27" value="в"> в) Релаксация является частным случаем ползучести</label></li>
-  </ul>
-</section>
-<!-- 28 -->
-<section class="q">
-  <h3>28. Какие волны вызваны ударом, взрывом, землетрясением и быстро затухают, распространяясь в земной коре?</h3>
-  <ul>
-    <li><label><input type="radio" name="q28" value="а"> а) Продольные волны</label></li>
-    <li><label><input type="radio" name="q28" value="б" data-correct> б) Сейсмические волны</label></li>
-    <li><label><input type="radio" name="q28" value="в"> в) Волны Рэлея</label></li>
-  </ul>
-</section>
-<!-- 29 -->
-<section class="q">
-  <h3>29. В каких средах распространяются продольные упругие волны?</h3>
-  <ul>
-    <li><label><input type="radio" name="q29" value="а"> а) Только в твёрдых телах</label></li>
-    <li><label><input type="radio" name="q29" value="б"> б) Только в жидкостях и газах</label></li>
-    <li><label><input type="radio" name="q29" value="в" data-correct> в) В газах, жидкостях и твёрдых телах</label></li>
-  </ul>
-</section>
-<!-- 30 -->
-<section class="q">
-  <h3>30. В каком случае волны называются волнами Лява?</h3>
-  <ul>
-    <li><label><input type="radio" name="q30" value="а"> а) Если частицы колеблются в вертикальной плоскости</label></li>
-    <li><label><input type="radio" name="q30" value="б" data-correct> б) Если частицы колеблются в горизонтальной плоскости</label></li>
-    <li><label><input type="radio" name="q30" value="в"> в) Если частицы колеблются перпендикулярно направлению распространения</label></li>
-  </ul>
-</section>
-<!-- 31 -->
-<section class="q">
-  <h3>31. Какие волны присущи только твёрдым телам?</h3>
-  <ul>
-    <li><label><input type="radio" name="q31" value="а"> а) Продольные</label></li>
-    <li><label><input type="radio" name="q31" value="б" data-correct> б) Поперечные</label></li>
-    <li><label><input type="radio" name="q31" value="в"> в) Сейсмические</label></li>
-  </ul>
-</section>
-<!-- 32 -->
-<section class="q">
-  <h3>32. Как называются поверхностные волны, если частицы колеблются в вертикальной плоскости?</h3>
-  <ul>
-    <li><label><input type="radio" name="q32" value="а"> а) Волны Лява</label></li>
-    <li><label><input type="radio" name="q32" value="б"> б) Поверхностные волны</label></li>
-    <li><label><input type="radio" name="q32" value="в" data-correct> в) Волны Рэлея</label></li>
-  </ul>
-</section>
-<!-- 33 -->
-<section class="q">
-  <h3>33. Какие параметры относятся к акустическим параметрам горных пород?</h3>
-  <ul>
-    <li><label><input type="radio" name="q33" value="а"> а) Только скорости распространения упругих волн</label></li>
-    <li><label><input type="radio" name="q33" value="б" data-correct> б) Скорости распространения, коэффициенты поглощения, отражения, преломления и волновое сопротивление</label></li>
-    <li><label><input type="radio" name="q33" value="в"> в) Только коэффициент поглощения и скорость</label></li>
-  </ul>
-</section>
-<!-- 34 -->
-<section class="q">
-  <h3>34. В каких породах коэффициент поглощения упругих колебаний всегда больше?</h3>
-  <ul>
-    <li><label><input type="radio" name="q34" value="а" data-correct> а) В породах с меньшей скоростью упругих колебаний</label></li>
-    <li><label><input type="radio" name="q34" value="б"> б) В породах с большей скоростью упругих колебаний</label></li>
-    <li><label><input type="radio" name="q34" value="в"> в) Коэффициент поглощения не зависит от скорости</label></li>
-  </ul>
-</section>
-<!-- 35 -->
-<section class="q">
-  <h3>35. Коэффициент отражения это…</h3>
-  <ul>
-    <li><label><input type="radio" name="q35" value="а"> а) Отношение энергии падающей волны к энергии отражённой</label></li>
-    <li><label><input type="radio" name="q35" value="б" data-correct> б) Отношение энергии отражённой волны к энергии падающей волны</label></li>
-    <li><label><input type="radio" name="q35" value="в"> в) Отношение скоростей отражённой и падающей волн</label></li>
-  </ul>
-</section>
-<!-- 36 -->
-<section class="q">
-  <h3>36. Что такое пластовая скорость?</h3>
-  <ul>
-    <li><label><input type="radio" name="q36" value="а"> а) Скорость распространения преломленной волны вдоль границы пласта</label></li>
-    <li><label><input type="radio" name="q36" value="б" data-correct> б) Истинная скорость распространения упругих волн в каждом пласте геологического разреза</label></li>
-    <li><label><input type="radio" name="q36" value="в"> в) Скорость, вычисленная без учёта реального пути волны в пласте</label></li>
-  </ul>
-</section>
-<!-- 37 -->
-<section class="q">
-  <h3>37. Что такое кажущаяся скорость упругих волн?</h3>
-  <ul>
-    <li><label><input type="radio" name="q37" value="а"> а) Истинная скорость в каждом пласте</label></li>
-    <li><label><input type="radio" name="q37" value="б"> б) Скорость распространения преломленной волны вдоль преломляющей упругую волну границы</label></li>
-    <li><label><input type="radio" name="q37" value="в" data-correct> в) Скорость, вычисленная делением расстояния от пункта возбуждения до изучаемой точки на время прихода волны без учёта реального пути</label></li>
-  </ul>
-</section>
-<p><button type="button" id="checkBtn" onclick="check()">Завершить тест</button> <span class="fio-msg" id="fioMsg"></span></p>
-</form>
+  <div class="teacher-block">
+    <h3>Для преподавателя</h3>
+    <p>Введите пароль, чтобы увидеть детальные ответы по вопросам:</p>
+    <input type="password" id="pw" placeholder="Пароль">
+    <button onclick="showDetails()">Показать</button>
+    <div class="pw-error" id="pwError">Неверный пароль!</div>
+    <div id="detailsWrap"></div>
+  </div>
 
-
-<section id="gate">
-  <h3>Доступ к результатам — только преподаватель</h3>
-  <input type="password" id="passInput" placeholder="Пароль преподавателя">
-  <button type="button" onclick="unlock()">Показать результаты</button>
-  <span class="msg" id="gateMsg"></span>
-</section>
-
-<section id="result" class="locked">
-  <h2>Результат</h2>
-  <p class="stat" id="nameLine"></p>
-  <p class="stat" id="scoreLine"></p>
-  <p class="stat" id="percentLine"></p>
-  <p class="grade" id="gradeLine"></p>
-  <div id="details" class="teacher"></div>
-</section>
-
+</div>
 <script>
-
-  const TEACHER_PASS = 'argo';
-  const TOTAL_SECONDS = 15 * 60;
-  let unlocked = false;
-  let finished = false;
-  let secondsLeft = TOTAL_SECONDS;
-  let timerId = null;
-
-  function unlock() {
-    const inp = document.getElementById('passInput');
-    const msg = document.getElementById('gateMsg');
-    if (inp.value === TEACHER_PASS) {
-      unlocked = true;
-      msg.textContent = '';
-      document.getElementById('gate').style.display = 'none';
-      if (finished) document.body.classList.add('teacher-visible');
-    } else {
-      msg.textContent = 'Неверный пароль';
-      inp.value = '';
-      inp.focus();
-    }
+var QUESTIONS = [
+  {
+    "text": "Что называется напряжением в горных породах?",
+    "options": [
+      "Объёмная плотность внутренних сил",
+      "Поверхностная плотность внутренних сил",
+      "Линейная плотность внутренних сил"
+    ],
+    "correct": 1
+  },
+  {
+    "text": "Какие напряжения направлены перпендикулярно к площадке?",
+    "options": [
+      "Нормальные (σ)",
+      "Касательные (τ)",
+      "Остаточные"
+    ],
+    "correct": 0
+  },
+  {
+    "text": "Какое напряжённое состояние возникает при действии внешних сил по трём осям?",
+    "options": [
+      "Одноосное",
+      "Плоское",
+      "Объёмное"
+    ],
+    "correct": 2
+  },
+  {
+    "text": "При каком угле α касательные напряжения отсутствуют, а нормальные максимальны?",
+    "options": [
+      "α = 0°, sin α = 0 и τ = 0",
+      "α = 45°, sin 2α = 1 и σ = τ = max",
+      "α = 90°, cos α = 0 и σ = τ = 0"
+    ],
+    "correct": 0
+  },
+  {
+    "text": "Какие напряжения возникают при неоднородном нагреве пород?",
+    "options": [
+      "Остаточные",
+      "Термические",
+      "Первичные"
+    ],
+    "correct": 1
+  },
+  {
+    "text": "При каком угле α напряжения в площадке отсутствуют вообще?",
+    "options": [
+      "α = 0°",
+      "α = 45°",
+      "α = 90°"
+    ],
+    "correct": 2
+  },
+  {
+    "text": "Какие напряжения возникают при неравномерном распределении напряжений из-за местной текучести материала после снятия воздействующего поля?",
+    "options": [
+      "Касательные",
+      "Остаточные",
+      "Главные"
+    ],
+    "correct": 1
+  },
+  {
+    "text": "Деформации, соответствующие нормальным напряжениям, выражаются через:",
+    "options": [
+      "Угол сдвига граней образца",
+      "Относительное изменение линейных размеров образца",
+      "Относительное изменение поперечных размеров образца"
+    ],
+    "correct": 1
+  },
+  {
+    "text": "Какова характерная черта пластических деформаций?",
+    "options": [
+      "Полное восстановление формы после снятия нагрузки",
+      "Необратимость после снятия нагрузки",
+      "Полное восстановление размеров после снятия нагрузки"
+    ],
+    "correct": 1
+  },
+  {
+    "text": "Что называется пределом упругости?",
+    "options": [
+      "Напряжение, при котором происходит восстановление породы",
+      "Напряжение, при котором упругая деформация переходит в пластическую",
+      "Минимальное напряжение, выдерживаемое породой при нагрузке"
+    ],
+    "correct": 1
+  },
+  {
+    "text": "Чем характеризуются динамические упругие свойства породы?",
+    "options": [
+      "Длительным воздействием нагрузки",
+      "Мгновенными воздействиями (взрывание, ударное бурение)",
+      "Постоянным давлением"
+    ],
+    "correct": 1
+  },
+  {
+    "text": "Показатель, вычисленный по сумме упругих и остаточных деформаций, называется:",
+    "options": [
+      "Модулем упругости",
+      "Пределом текучести",
+      "Модулем деформируемости"
+    ],
+    "correct": 2
+  },
+  {
+    "text": "Какой механизм пластической деформации наиболее вероятен в гп?",
+    "options": [
+      "Внутризеренное скольжение",
+      "Межзеренное скольжение",
+      "Разрушение кристаллической решётки"
+    ],
+    "correct": 0
+  },
+  {
+    "text": "С чем связано внутризеренное скольжение?",
+    "options": [
+      "С движением дислокаций",
+      "С перемещением зёрен относительно друг друга",
+      "С ростом трещин"
+    ],
+    "correct": 0
+  },
+  {
+    "text": "От чего зависит пластичность горных пород?",
+    "options": [
+      "От минерального состава",
+      "От пористости",
+      "От плотности"
+    ],
+    "correct": 0
+  },
+  {
+    "text": "Что происходит с пластичностью скальных пород при повышении температуры и всестороннего давления?",
+    "options": [
+      "Уменьшается",
+      "Не изменяется",
+      "Увеличивается"
+    ],
+    "correct": 2
+  },
+  {
+    "text": "Что отображают предельные круги Мора?",
+    "options": [
+      "Упругие деформации породы",
+      "Предельные напряжённые состояния, при которых начинается пластическое течение или хрупкое разрушение",
+      "Скорость распространения упругих волн"
+    ],
+    "correct": 1
+  },
+  {
+    "text": "Как угол внутреннего трения зависит от содержания глинистых частиц и влажности гп?",
+    "options": [
+      "Увеличивается",
+      "Уменьшается",
+      "Не изменяется"
+    ],
+    "correct": 1
+  },
+  {
+    "text": "Какой тип разрушения является, как правило, хрупким и возникает в результате приложения растягивающих нагрузок?",
+    "options": [
+      "Разрушение сдвигом",
+      "Разрушение отрывом",
+      "Вязкое разрушение"
+    ],
+    "correct": 1
+  },
+  {
+    "text": "Поверхность разрушения при отрыве ориентирована:",
+    "options": [
+      "Под углом более 45° к направлению главных напряжений",
+      "Параллельно направлению действия силы",
+      "Нормально к растягивающему главному напряжению"
+    ],
+    "correct": 2
+  },
+  {
+    "text": "Какой вид разрушения сопровождается значительным пластическим деформированием?",
+    "options": [
+      "Вязкое",
+      "Хрупкое",
+      "Отрывом"
+    ],
+    "correct": 0
+  },
+  {
+    "text": "За счёт чего поддерживается движение трещины при хрупком разрушении?",
+    "options": [
+      "За счёт внешней нагрузки",
+      "За счёт потребления накопленной потенциальной энергии деформаций",
+      "За счёт роста температуры"
+    ],
+    "correct": 1
+  },
+  {
+    "text": "Как называется явление постепенного роста деформации породы во времени при постоянном напряжении?",
+    "options": [
+      "Релаксация напряжений",
+      "Ползучесть (крип)",
+      "Переползание"
+    ],
+    "correct": 1
+  },
+  {
+    "text": "Что такое релаксация напряжений?",
+    "options": [
+      "Постепенный рост деформации при постоянном напряжении",
+      "Постепенное снижение напряжений при постоянной деформации",
+      "Перемещение дислокаций перпендикулярно к плоскости скольжения"
+    ],
+    "correct": 1
+  },
+  {
+    "text": "Что представляет собой переползание?",
+    "options": [
+      "Перемещение дислокаций перпендикулярно к плоскости скольжения",
+      "Перемещение дислокаций вдоль плоскости скольжения",
+      "Постепенное снижение напряжений"
+    ],
+    "correct": 0
+  },
+  {
+    "text": "Что происходит с упругими деформациями при релаксации?",
+    "options": [
+      "Они остаются неизменными",
+      "Они постепенно переходят в пластические",
+      "Они полностью исчезают"
+    ],
+    "correct": 1
+  },
+  {
+    "text": "Как соотносятся ползучесть и релаксация?",
+    "options": [
+      "Это два разных процесса",
+      "Это два проявления одного и того же реологического процесса",
+      "Релаксация является частным случаем ползучести"
+    ],
+    "correct": 1
+  },
+  {
+    "text": "Какие волны вызваны ударом, взрывом, землетрясением и быстро затухают, распространяясь в земной коре?",
+    "options": [
+      "Продольные волны",
+      "Сейсмические волны",
+      "Волны Рэлея"
+    ],
+    "correct": 1
+  },
+  {
+    "text": "В каких средах распространяются продольные упругие волны?",
+    "options": [
+      "Только в твёрдых телах",
+      "Только в жидкостях и газах",
+      "В газах, жидкостях и твёрдых телах"
+    ],
+    "correct": 2
+  },
+  {
+    "text": "В каком случае волны называются волнами Лява?",
+    "options": [
+      "Если частицы колеблются в вертикальной плоскости",
+      "Если частицы колеблются в горизонтальной плоскости",
+      "Если частицы колеблются перпендикулярно направлению распространения"
+    ],
+    "correct": 1
+  },
+  {
+    "text": "Какие волны присущи только твёрдым телам?",
+    "options": [
+      "Продольные",
+      "Поперечные",
+      "Сейсмические"
+    ],
+    "correct": 1
+  },
+  {
+    "text": "Как называются поверхностные волны, если частицы колеблются в вертикальной плоскости?",
+    "options": [
+      "Волны Лява",
+      "Поверхностные волны",
+      "Волны Рэлея"
+    ],
+    "correct": 2
+  },
+  {
+    "text": "Какие параметры относятся к акустическим параметрам горных пород?",
+    "options": [
+      "Только скорости распространения упругих волн",
+      "Скорости распространения, коэффициенты поглощения, отражения, преломления и волновое сопротивление",
+      "Только коэффициент поглощения и скорость"
+    ],
+    "correct": 1
+  },
+  {
+    "text": "В каких породах коэффициент поглощения упругих колебаний всегда больше?",
+    "options": [
+      "В породах с меньшей скоростью упругих колебаний",
+      "В породах с большей скоростью упругих колебаний",
+      "Коэффициент поглощения не зависит от скорости"
+    ],
+    "correct": 0
+  },
+  {
+    "text": "Коэффициент отражения это…",
+    "options": [
+      "Отношение энергии падающей волны к энергии отражённой",
+      "Отношение энергии отражённой волны к энергии падающей волны",
+      "Отношение скоростей отражённой и падающей волн"
+    ],
+    "correct": 1
+  },
+  {
+    "text": "Что такое пластовая скорость?",
+    "options": [
+      "Скорость распространения преломленной волны вдоль границы пласта",
+      "Истинная скорость распространения упругих волн в каждом пласте геологического разреза",
+      "Скорость, вычисленная без учёта реального пути волны в пласте"
+    ],
+    "correct": 1
+  },
+  {
+    "text": "Что такое кажущаяся скорость упругих волн?",
+    "options": [
+      "Истинная скорость в каждом пласте",
+      "Скорость распространения преломленной волны вдоль преломляющей упругую волну границы",
+      "Скорость, вычисленная делением расстояния от пункта возбуждения до изучаемой точки на время прихода волны без учёта реального пути"
+    ],
+    "correct": 2
   }
+];
+var TIME_LIMIT = 30 * 60;
+var timeLeft = TIME_LIMIT;
+var finished = false;
+var timerId = setInterval(tick, 1000);
 
-  function fmtTime(s) {
-    const m = Math.floor(s / 60), r = s % 60;
-    return (m < 10 ? '0' : '') + m + ':' + (r < 10 ? '0' : '') + r;
+function tick() {
+  timeLeft--;
+  var m = Math.floor(timeLeft / 60), s = timeLeft % 60;
+  var bar = document.getElementById('timerBar');
+  bar.textContent = 'Осталось времени: ' + m + ':' + (s < 10 ? '0' : '') + s;
+  if (timeLeft <= 60) bar.classList.add('low');
+  if (timeLeft <= 0) { clearInterval(timerId); finishTest(true); }
+}
+
+function answers() {
+  var res = [];
+  for (var i = 0; i < QUESTIONS.length; i++) {
+    var chosen = -1;
+    var radios = document.getElementsByName('q' + (i + 1));
+    for (var j = 0; j < radios.length; j++) if (radios[j].checked) chosen = parseInt(radios[j].value);
+    res.push(chosen);
   }
+  return res;
+}
 
-  function startTimer() {
-    document.getElementById('timer').textContent = fmtTime(secondsLeft);
-    timerId = setInterval(() => {
-      secondsLeft--;
-      document.getElementById('timer').textContent = fmtTime(Math.max(secondsLeft, 0));
-      document.getElementById('timer').classList.toggle('time-low', secondsLeft <= 60);
-      if (secondsLeft <= 0) {
-        clearInterval(timerId);
-        finish(true);
-      }
-    }, 1000);
+function gradeFor(pct) {
+  if (pct >= 81) return 'Отлично';
+  if (pct >= 71) return 'Хорошо';
+  if (pct >= 60) return 'Удовлетворительно';
+  return 'Неудовлетворительно';
+}
+
+function finishTest(byTime) {
+  if (finished) return;
+  var fio = document.getElementById('fio').value.trim();
+  if (!fio) {
+    document.getElementById('fioError').style.display = 'block';
+    if (!byTime) return;
   }
+  finished = true;
+  clearInterval(timerId);
+  var bar = document.getElementById('timerBar');
+  var m = Math.floor(Math.max(timeLeft,0) / 60), s = Math.max(timeLeft,0) % 60;
+  bar.textContent = 'Время истекло' + (byTime ? ' — тест завершён автоматически' : ' — тест завершён') + ' (' + m + ':' + (s < 10 ? '0' : '') + s + ')';
 
-  function stopTimer() {
-    if (timerId) { clearInterval(timerId); timerId = null; }
-    document.getElementById('timer').textContent = fmtTime(Math.max(secondsLeft, 0));
+  var ans = answers();
+  var correct = 0;
+  for (var i = 0; i < QUESTIONS.length; i++) if (ans[i] === QUESTIONS[i].correct) correct++;
+  var total = QUESTIONS.length;
+  var wrong = total - correct;
+  var pct = Math.round(correct / total * 100);
+  var grade = gradeFor(pct);
+
+  document.getElementById('fioError').style.display = 'none';
+  document.getElementById('rFio').textContent = fio || '—';
+  document.getElementById('rCorrect').textContent = correct;
+  document.getElementById('rWrong').textContent = wrong;
+  document.getElementById('rPct').textContent = pct + '%';
+  document.getElementById('rGrade').textContent = grade;
+  document.getElementById('resultBlock').style.display = 'block';
+  document.getElementById('finishBtn').disabled = true;
+  document.getElementById('resultBlock').scrollIntoView({behavior:'smooth'});
+}
+
+function showDetails() {
+  var pw = document.getElementById('pw').value;
+  if (pw !== 'argo') { document.getElementById('pwError').style.display = 'block'; return; }
+  document.getElementById('pwError').style.display = 'none';
+  var ans = answers();
+  var html = '<table class="details"><tr><th>№</th><th>Ваш ответ</th><th>Правильный ответ</th><th>Верно?</th></tr>';
+  var letters = 'абвгд';
+  for (var i = 0; i < QUESTIONS.length; i++) {
+    var q = QUESTIONS[i];
+    var given = ans[i] >= 0 ? letters[ans[i]] + ') ' + q.options[ans[i]] : '—';
+    var right = letters[q.correct] + ') ' + q.options[q.correct];
+    var ok = ans[i] === q.correct;
+    html += '<tr><td>' + (i + 1) + '</td><td>' + given + '</td><td>' + right +
+            '</td><td class="' + (ok ? 'ok">да' : 'bad">нет') + '</td></tr>';
   }
-
-  function check() { finish(false); }
-
-  function finish(auto) {
-    if (finished) return;
-    const nameInput = document.getElementById('fullName');
-    const name = nameInput.value.trim();
-    const msg = document.getElementById('fioMsg');
-    if (!auto && !name) {
-      msg.textContent = 'Заполните поле «ФИО респондента»!';
-      nameInput.focus();
-      return;
-    }
-    finished = true;
-    stopTimer();
-    document.getElementById('checkBtn').disabled = true;
-    document.getElementById('nameLine').textContent = name ? 'Респондент: ' + name : 'Респондент не указан';
-
-    const form = document.getElementById('quiz');
-    let correct = 0, wrong = 0, total = 0;
-    const lines = [];
-    const qSections = form.querySelectorAll('.q');
-    qSections.forEach(sec => {
-      const qNum = sec.querySelector('h3').textContent.match(/^\d+/);
-      const radios = sec.querySelectorAll('input[type=radio]');
-      let selected = null, right = null;
-      radios.forEach(r => {
-        if (r.checked) selected = r.value;
-        if (r.hasAttribute('data-correct')) right = r.value;
-      });
-      total++;
-      let status = '';
-      if (selected === right) { correct++; status = '✓ верно'; }
-      else { wrong++; status = '✗ неверно (правильный: ' + (right || '—') + ')'; }
-      lines.push('Вопрос ' + (qNum ? qNum[0] : '?') + ': ' + status);
-    });
-
-    document.getElementById('scoreLine').textContent = 'Верных ответов: ' + correct + ', неверных: ' + wrong;
-    const pct = total ? Math.round(correct / total * 100) : 0;
-    document.getElementById('percentLine').textContent = 'Доля верных: ' + pct + '%';
-
-    let grade = '';
-    if (pct >= 81) grade = 'Отлично';
-    else if (pct >= 71) grade = 'Хорошо';
-    else if (pct >= 60) grade = 'Удовлетворительно';
-    else grade = 'Неудовлетворительно';
-    document.getElementById('gradeLine').textContent = 'Оценка: ' + grade;
-
-    document.getElementById('details').innerHTML =
-      '<h3>Ответы (видит только преподаватель)</h3><ul>' +
-      lines.map(l => '<li>' + l + '</li>').join('') + '</ul>';
-
-    document.getElementById('result').classList.remove('locked');
-    if (unlocked) document.body.classList.add('teacher-visible');
-  }
-
-  startTimer();
+  html += '</table>';
+  document.getElementById('detailsWrap').innerHTML = html;
+}
 </script>
 </body>
 </html>
