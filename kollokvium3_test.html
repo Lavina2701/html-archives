@@ -1,499 +1,758 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-<meta charset="UTF-8">
+<meta charset="utf-8">
 <title>Коллоквиум 3 — тест</title>
 <style>
-  body { font-family: Arial, sans-serif; max-width: 860px; margin: 2rem auto; padding: 0 1rem; color: #222; }
-  .q { margin-bottom: 1.4rem; }
-  .q h3 { margin: 0 0 .4rem; }
-  .q ul { list-style: none; padding: 0; margin: 0; }
-  .q li { margin: .25rem 0; }
-  .q label { cursor: pointer; }
-  #result { margin-top: 2rem; padding: 1rem; border: 1px solid #ccc; background: #fafafa; }
-  #result h2 { margin-top: 0; }
-  .ok { color: #1a7f37; font-weight: bold; }
-  .wrong { color: #b00020; font-weight: bold; }
-  .teacher { display: none; }
-  .teacher-visible .teacher { display: block; }
-  .stat { font-size: 1.1rem; margin: .6rem 0; }
-  .grade { font-size: 1.3rem; font-weight: bold; margin-top: .8rem; }
-
-  #result.locked { display: none; }
-  #gate { margin: 1rem 0; padding: 1rem; border: 1px solid #999; background: #f4f4f4; }
-  #gate input { padding: .4rem; width: 240px; }
-  #gate button { padding: .4rem .8rem; }
-  #gate .msg { color: #b00020; margin-left: .6rem; }
-
-
-  #timerBox { position: sticky; top: 0; z-index: 5; background: #fff; padding: .5rem 0; border-bottom: 2px solid #333; font-size: 1.4rem; font-weight: bold; }
-  #timer.time-low { color: #b00020; }
-  .fio-msg { color: #b00020; font-weight: bold; margin-left: .6rem; }
+  body { font-family: Georgia, 'Times New Roman', serif; background:#f4f1ec; margin:0; padding:0 0 60px; color:#222; }
+  .wrap { max-width: 860px; margin: 0 auto; padding: 0 16px; }
+  header { background:#2c3e50; color:#fff; padding:22px 16px; text-align:center; }
+  header h1 { margin:0; font-size:26px; font-weight:normal; letter-spacing:.5px; }
+  header p { margin:6px 0 0; opacity:.85; font-size:14px; }
+  .timer-bar { position: sticky; top: 0; z-index: 10; background:#fff8e6; border-bottom:2px solid #d4b106;
+    padding:10px 16px; text-align:center; font-size:18px; font-weight:bold; color:#6b5900; }
+  .timer-bar.low { background:#fdecea; border-bottom-color:#c0392b; color:#c0392b; }
+  .fio-block { background:#fff; border:1px solid #d8d2c5; border-radius:8px; padding:16px 20px; margin:20px 0; }
+  .fio-block label { font-weight:bold; }
+  .fio-block input[type=text] { width:100%; max-width:480px; padding:8px 10px; font-size:16px;
+    border:1px solid #b9b19e; border-radius:5px; margin-top:6px; font-family:inherit; box-sizing:border-box; }
+  .question { background:#fff; border:1px solid #d8d2c5; border-radius:8px; padding:14px 20px; margin:14px 0; }
+  .qtext { margin:0 0 10px; font-size:17px; }
+  .opt { display:block; padding:5px 0 5px 26px; text-indent:-26px; line-height:1.45; cursor:pointer; }
+  .opt input { margin-right:8px; vertical-align:middle; }
+  .finish-block { background:#fff; border:2px solid #2c3e50; border-radius:8px; padding:18px 20px; margin:24px 0; text-align:center; }
+  .finish-block button { background:#2c3e50; color:#fff; font-size:18px; padding:12px 34px; border:none;
+    border-radius:6px; cursor:pointer; font-family:inherit; }
+  .finish-block button:hover:not(:disabled) { background:#1a252f; }
+  .finish-block button:disabled { background:#9aa7b0; cursor:not-allowed; }
+  .fio-error { color:#c0392b; font-weight:bold; margin-top:10px; display:none; }
+  .result-block { background:#eef7ee; border:2px solid #2e7d32; border-radius:8px; padding:16px 22px; margin:20px 0; display:none; }
+  .result-block h3 { margin:0 0 10px; color:#2e7d32; }
+  .result-block p { margin:5px 0; font-size:17px; }
+  .result-block .grade { font-size:20px; font-weight:bold; margin-top:8px; }
+  .teacher-block { background:#f9f3ff; border:1px dashed #8e44ad; border-radius:8px; padding:16px 20px; margin:30px 0; }
+  .teacher-block h3 { margin:0 0 8px; color:#6c3483; }
+  .teacher-block input[type=password] { padding:7px 10px; border:1px solid #b39ddb; border-radius:5px; font-size:15px; }
+  .teacher-block button { padding:7px 16px; margin-left:8px; border:none; border-radius:5px; background:#8e44ad; color:#fff; cursor:pointer; font-family:inherit; }
+  .pw-error { color:#c0392b; margin-top:8px; display:none; }
+  table.details { border-collapse:collapse; width:100%; margin-top:14px; font-size:15px; }
+  table.details th, table.details td { border:1px solid #c4b7d8; padding:7px 10px; text-align:left; vertical-align:top; }
+  table.details th { background:#ede4f7; }
+  .ok { color:#2e7d32; font-weight:bold; }
+  .bad { color:#c0392b; font-weight:bold; }
 </style>
 </head>
 <body>
-<h1>Коллоквиум 3. Воды, влагоёмкость, проницаемость и свойства горных пород</h1>
+<header>
+  <h1>Коллоквиум 3 — тест</h1>
+  <p>Физика горных пород и процессов</p>
+</header>
+<div class="timer-bar" id="timerBar">Осталось времени: 30:00</div>
+<div class="wrap">
 
-<div id="timerBox">Осталось времени: <span id="timer">15:00</span></div>
+  <div class="fio-block">
+    <label for="fio">ФИО респондента:</label><br>
+    <input type="text" id="fio" placeholder="Введите фамилию, имя, группу">
+  </div>
 
-<section class="q">
-  <h3>ФИО респондента</h3>
-  <input type="text" id="fullName" placeholder="Фамилия Имя Отчество" style="width:100%;padding:.4rem;">
-</section>
+        <div class="question" id="q1">
+      <p class="qtext"><b>Вопрос 1.</b> Наличие пор и трещин в породах предопределяет возможность их заполнения:</p>
+      <label class="opt"><input type="radio" name="q1" value="0"> а) только водой</label>
+      <label class="opt"><input type="radio" name="q1" value="1"> б) только газами</label>
+      <label class="opt"><input type="radio" name="q1" value="2"> в) различными жидкостями и газами</label>
+      <label class="opt"><input type="radio" name="q1" value="3"> г) только нефтью</label>
+    </div>
 
-<form id="quiz">
-<!-- 1 -->
-<section class="q">
-  <h3>1. Наличие пор и трещин в породах предопределяет возможность их заполнения:</h3>
-  <ul>
-    <li><label><input type="radio" name="q1" value="а"> а) только водой</label></li>
-    <li><label><input type="radio" name="q1" value="б"> б) только газами</label></li>
-    <li><label><input type="radio" name="q1" value="в" data-correct> в) различными жидкостями и газами</label></li>
-    <li><label><input type="radio" name="q1" value="г"> г) только нефтью</label></li>
-  </ul>
-</section>
-<!-- 2 -->
-<section class="q">
-  <h3>2. В результате заполнения пор и трещин жидкостями и газами порода становится:</h3>
-  <ul>
-    <li><label><input type="radio" name="q2" value="а"> а) однофазной средой</label></li>
-    <li><label><input type="radio" name="q2" value="б" data-correct> б) многофазной средой</label></li>
-    <li><label><input type="radio" name="q2" value="в"> в) двухфазной средой</label></li>
-    <li><label><input type="radio" name="q2" value="г"> г) гомогенной средой</label></li>
-  </ul>
-</section>
-<!-- 3 -->
-<section class="q">
-  <h3>3. Вода, которая наряду с другими молекулами и ионами входит в состав кристаллической решётки минералов, называется:</h3>
-  <ul>
-    <li><label><input type="radio" name="q3" value="а" data-correct> а) химически связанной</label></li>
-    <li><label><input type="radio" name="q3" value="б"> б) физически связанной</label></li>
-    <li><label><input type="radio" name="q3" value="в"> в) свободной</label></li>
-    <li><label><input type="radio" name="q3" value="г"> г) капиллярной</label></li>
-  </ul>
-</section>
-<!-- 4 -->
-<section class="q">
-  <h3>4. Если вода в кристаллической решётке находится в виде молекул, то такая вода называется:</h3>
-  <ul>
-    <li><label><input type="radio" name="q4" value="а"> а) конституционной</label></li>
-    <li><label><input type="radio" name="q4" value="б" data-correct> б) кристаллизационной</label></li>
-    <li><label><input type="radio" name="q4" value="в"> в) физически связанной</label></li>
-    <li><label><input type="radio" name="q4" value="г"> г) гравитационной</label></li>
-  </ul>
-</section>
-<!-- 5 -->
-<section class="q">
-  <h3>5. Кристаллизационная вода, как правило, удаляется из породы при температуре:</h3>
-  <ul>
-    <li><label><input type="radio" name="q5" value="а"> а) 100—200°С</label></li>
-    <li><label><input type="radio" name="q5" value="б"> б) 900—1300°С</label></li>
-    <li><label><input type="radio" name="q5" value="в" data-correct> в) 600—900°С</label></li>
-    <li><label><input type="radio" name="q5" value="г"> г) 200—600°С</label></li>
-  </ul>
-</section>
-<!-- 6 -->
-<section class="q">
-  <h3>6. Температура выделения конституционной воды достигает:</h3>
-  <ul>
-    <li><label><input type="radio" name="q6" value="а"> а) 600°С</label></li>
-    <li><label><input type="radio" name="q6" value="б"> б) 900°С</label></li>
-    <li><label><input type="radio" name="q6" value="в" data-correct> в) 1300°С</label></li>
-    <li><label><input type="radio" name="q6" value="г"> г) 1500°С</label></li>
-  </ul>
-</section>
-<!-- 7 -->
-<section class="q">
-  <h3>7. Вода, образующаяся при нагреве не входящих в кристаллическую решётку гидроксильных ионов (ОН и Н+), называется:</h3>
-  <ul>
-    <li><label><input type="radio" name="q7" value="а"> а) кристаллизационной</label></li>
-    <li><label><input type="radio" name="q7" value="б" data-correct> б) конституционной</label></li>
-    <li><label><input type="radio" name="q7" value="в"> в) физически связанной</label></li>
-    <li><label><input type="radio" name="q7" value="г"> г) свободной</label></li>
-  </ul>
-</section>
-<!-- 8 -->
-<section class="q">
-  <h3>8. Вода, которая тесно соединена молекулярными силами притяжения с твёрдыми частицами породы, обволакивая их в виде плёнки, называется:</h3>
-  <ul>
-    <li><label><input type="radio" name="q8" value="а"> а) химически связанной</label></li>
-    <li><label><input type="radio" name="q8" value="б" data-correct> б) физически связанной</label></li>
-    <li><label><input type="radio" name="q8" value="в"> в) свободной</label></li>
-    <li><label><input type="radio" name="q8" value="г"> г) гравитационной</label></li>
-  </ul>
-</section>
-<!-- 9 -->
-<section class="q">
-  <h3>9. Количество физически связанной воды зависит от:</h3>
-  <ul>
-    <li><label><input type="radio" name="q9" value="а"> а) температуры породы</label></li>
-    <li><label><input type="radio" name="q9" value="б"> б) давления</label></li>
-    <li><label><input type="radio" name="q9" value="в" data-correct> в) смачиваемости пород</label></li>
-    <li><label><input type="radio" name="q9" value="г"> г) пористости пород</label></li>
-  </ul>
-</section>
-<!-- 10 -->
-<section class="q">
-  <h3>10. Способность горной породы покрываться плёнкой жидкости называется:</h3>
-  <ul>
-    <li><label><input type="radio" name="q10" value="а"> а) проницаемостью</label></li>
-    <li><label><input type="radio" name="q10" value="б" data-correct> б) смачиваемостью</label></li>
-    <li><label><input type="radio" name="q10" value="в"> в) влагоёмкостью</label></li>
-    <li><label><input type="radio" name="q10" value="г"> г) гигроскопичностью</label></li>
-  </ul>
-</section>
-<!-- 11 -->
-<section class="q">
-  <h3>11. Смачиваемость пород зависит от их:</h3>
-  <ul>
-    <li><label><input type="radio" name="q11" value="а"> а) плотности</label></li>
-    <li><label><input type="radio" name="q11" value="б"> б) пористости</label></li>
-    <li><label><input type="radio" name="q11" value="в" data-correct> в) адсорбционной способности</label></li>
-    <li><label><input type="radio" name="q11" value="г"> г) твёрдости</label></li>
-  </ul>
-</section>
-<!-- 12 -->
-<section class="q">
-  <h3>12. Большинство пород относится к хорошо смачиваемым водой, то есть:</h3>
-  <ul>
-    <li><label><input type="radio" name="q12" value="а" data-correct> а) гидрофильным</label></li>
-    <li><label><input type="radio" name="q12" value="б"> б) гидрофобным</label></li>
-    <li><label><input type="radio" name="q12" value="в"> в) нейтральным</label></li>
-    <li><label><input type="radio" name="q12" value="г"> г) водоупорным</label></li>
-  </ul>
-</section>
-<!-- 13 -->
-<section class="q">
-  <h3>13. Полностью или частично не смачиваемые породы являются:</h3>
-  <ul>
-    <li><label><input type="radio" name="q13" value="а"> а) гидрофильными</label></li>
-    <li><label><input type="radio" name="q13" value="б" data-correct> б) гидрофобными</label></li>
-    <li><label><input type="radio" name="q13" value="в"> в) нейтральными</label></li>
-    <li><label><input type="radio" name="q13" value="г"> г) капиллярными</label></li>
-  </ul>
-</section>
-<!-- 14 -->
-<section class="q">
-  <h3>14. Наибольшее количество влаги, которое способна адсорбировать на своей поверхности горная порода из воздуха с относительной влажностью 94%, называется:</h3>
-  <ul>
-    <li><label><input type="radio" name="q14" value="а"> а) молекулярной влагоёмкостью</label></li>
-    <li><label><input type="radio" name="q14" value="б"> б) естественной влажностью</label></li>
-    <li><label><input type="radio" name="q14" value="в" data-correct> в) максимальной гигроскопичностью</label></li>
-    <li><label><input type="radio" name="q14" value="г"> г) капиллярной влагоёмкостью</label></li>
-  </ul>
-</section>
-<!-- 15 -->
-<section class="q">
-  <h3>15. Молекулярная влагоёмкость больше максимальной гигроскопичности за счёт наличия в породе:</h3>
-  <ul>
-    <li><label><input type="radio" name="q15" value="а"> а) химически связанной воды</label></li>
-    <li><label><input type="radio" name="q15" value="б"> б) гравитационной воды</label></li>
-    <li><label><input type="radio" name="q15" value="в"> в) свободной воды</label></li>
-    <li><label><input type="radio" name="q15" value="г" data-correct> г) слабо связанной плёночной воды</label></li>
-  </ul>
-</section>
-<!-- 16 -->
-<section class="q">
-  <h3>16. Способность влажных пород избирательно адсорбировать наряду с водой ионы из насыщающего породу раствора называется:</h3>
-  <ul>
-    <li><label><input type="radio" name="q16" value="а"> а) смачиваемостью</label></li>
-    <li><label><input type="radio" name="q16" value="б" data-correct> б) ионосорбционной способностью</label></li>
-    <li><label><input type="radio" name="q16" value="в"> в) проницаемостью</label></li>
-    <li><label><input type="radio" name="q16" value="г"> г) влагоёмкостью</label></li>
-  </ul>
-</section>
-<!-- 17 -->
-<section class="q">
-  <h3>17. Свободная вода в породах может находиться в виде:</h3>
-  <ul>
-    <li><label><input type="radio" name="q17" value="а"> а) только капиллярной воды</label></li>
-    <li><label><input type="radio" name="q17" value="б"> б) только гравитационной воды</label></li>
-    <li><label><input type="radio" name="q17" value="в" data-correct> в) капиллярной воды и гравитационной воды</label></li>
-    <li><label><input type="radio" name="q17" value="г"> г) только плёночной воды</label></li>
-  </ul>
-</section>
-<!-- 18 -->
-<section class="q">
-  <h3>18. Капиллярная вода удерживается в мелких порах силами:</h3>
-  <ul>
-    <li><label><input type="radio" name="q18" value="а"> а) тяжести</label></li>
-    <li><label><input type="radio" name="q18" value="б"> б) давления</label></li>
-    <li><label><input type="radio" name="q18" value="в" data-correct> в) капиллярного поднятия</label></li>
-    <li><label><input type="radio" name="q18" value="г"> г) молекулярного притяжения</label></li>
-  </ul>
-</section>
-<!-- 19 -->
-<section class="q">
-  <h3>19. Относительное количество воды, содержащейся в породах в природных условиях, называется:</h3>
-  <ul>
-    <li><label><input type="radio" name="q19" value="а"> а) максимальной гигроскопичностью</label></li>
-    <li><label><input type="radio" name="q19" value="б" data-correct> б) естественной влажностью</label></li>
-    <li><label><input type="radio" name="q19" value="в"> в) молекулярной влагоёмкостью</label></li>
-    <li><label><input type="radio" name="q19" value="г"> г) водоотдачей</label></li>
-  </ul>
-</section>
-<!-- 20 -->
-<section class="q">
-  <h3>20. Параметр, указывающий на степень насыщения породы водой, называется:</h3>
-  <ul>
-    <li><label><input type="radio" name="q20" value="а"> а) коэффициентом проницаемости</label></li>
-    <li><label><input type="radio" name="q20" value="б" data-correct> б) коэффициентом водонасыщения</label></li>
-    <li><label><input type="radio" name="q20" value="в"> в) коэффициентом фильтрации</label></li>
-    <li><label><input type="radio" name="q20" value="г"> г) коэффициентом пористости</label></li>
-  </ul>
-</section>
-<!-- 21 -->
-<section class="q">
-  <h3>21. При любом механическом воздействии в породе остаётся:</h3>
-  <ul>
-    <li><label><input type="radio" name="q21" value="а"> а) свободная вода</label></li>
-    <li><label><input type="radio" name="q21" value="б"> б) гравитационная вода</label></li>
-    <li><label><input type="radio" name="q21" value="в" data-correct> в) физически связанная вода</label></li>
-    <li><label><input type="radio" name="q21" value="г"> г) капиллярная вода</label></li>
-  </ul>
-</section>
-<!-- 22 -->
-<section class="q">
-  <h3>22. Способность породы отдавать воду под механическим воздействием и под действием сил гравитации характеризуется:</h3>
-  <ul>
-    <li><label><input type="radio" name="q22" value="а" data-correct> а) водоотдачей</label></li>
-    <li><label><input type="radio" name="q22" value="б"> б) проницаемостью</label></li>
-    <li><label><input type="radio" name="q22" value="в"> в) влагоёмкостью</label></li>
-    <li><label><input type="radio" name="q22" value="г"> г) гигроскопичностью</label></li>
-  </ul>
-</section>
-<!-- 23 -->
-<section class="q">
-  <h3>23. Чем больше молекулярная влагоёмкость пород, тем их коэффициент водоотдачи:</h3>
-  <ul>
-    <li><label><input type="radio" name="q23" value="а"> а) больше</label></li>
-    <li><label><input type="radio" name="q23" value="б" data-correct> б) меньше</label></li>
-    <li><label><input type="radio" name="q23" value="в"> в) не изменяется</label></li>
-    <li><label><input type="radio" name="q23" value="г"> г) равен нулю</label></li>
-  </ul>
-</section>
-<!-- 24 -->
-<section class="q">
-  <h3>24. Свойство породы пропускать сквозь себя флюиды называется:</h3>
-  <ul>
-    <li><label><input type="radio" name="q24" value="а"> а) влагоёмкостью</label></li>
-    <li><label><input type="radio" name="q24" value="б" data-correct> б) проницаемостью</label></li>
-    <li><label><input type="radio" name="q24" value="в"> в) смачиваемостью</label></li>
-    <li><label><input type="radio" name="q24" value="г"> г) водоотдачей</label></li>
-  </ul>
-</section>
-<!-- 25 -->
-<section class="q">
-  <h3>25. Параметр, представляющий собой скорость фильтрации газа или жидкости через породы, называется:</h3>
-  <ul>
-    <li><label><input type="radio" name="q25" value="а"> а) коэффициентом проницаемости</label></li>
-    <li><label><input type="radio" name="q25" value="б" data-correct> б) коэффициентом фильтрации</label></li>
-    <li><label><input type="radio" name="q25" value="в"> в) коэффициентом водонасыщения</label></li>
-  </ul>
-</section>
-<!-- 26 -->
-<section class="q">
-  <h3>26. Глины относятся к водоупорным, несмотря на то, что их пористость достигает 50% и более, потому что:</h3>
-  <ul>
-    <li><label><input type="radio" name="q26" value="а"> а) они не содержат пор</label></li>
-    <li><label><input type="radio" name="q26" value="б" data-correct> б) почти вся вода в них находится в связанном состоянии</label></li>
-    <li><label><input type="radio" name="q26" value="в"> в) они имеют нулевую пористость</label></li>
-  </ul>
-</section>
-<!-- 27 -->
-<section class="q">
-  <h3>27. У скальных пород различают проницаемость:</h3>
-  <ul>
-    <li><label><input type="radio" name="q27" value="а"> а) только межгранулярную</label></li>
-    <li><label><input type="radio" name="q27" value="б"> б) только трещинную</label></li>
-    <li><label><input type="radio" name="q27" value="в" data-correct> в) межгранулярную и трещинную</label></li>
-    <li><label><input type="radio" name="q27" value="г"> г) только капиллярную</label></li>
-  </ul>
-</section>
-<!-- 28 -->
-<section class="q">
-  <h3>28. Коэффициент, равный количеству прослойков (или плоскостей ослабления), приходящихся на единицу объёма породы, называется:</h3>
-  <ul>
-    <li><label><input type="radio" name="q28" value="а"> а) коэффициентом неоднородности</label></li>
-    <li><label><input type="radio" name="q28" value="б" data-correct> б) коэффициентом относительной слоистости</label></li>
-    <li><label><input type="radio" name="q28" value="в"> в) коэффициентом проницаемости</label></li>
-    <li><label><input type="radio" name="q28" value="г"> г) коэффициентом формы</label></li>
-  </ul>
-</section>
-<!-- 29 -->
-<section class="q">
-  <h3>29. Метод, позволяющий установить наличие всех элементов, входящих в состав породы, называется:</h3>
-  <ul>
-    <li><label><input type="radio" name="q29" value="а"> а) рентгеноструктурным</label></li>
-    <li><label><input type="radio" name="q29" value="б" data-correct> б) рентгеноспектральным</label></li>
-    <li><label><input type="radio" name="q29" value="в"> в) эмиссионным</label></li>
-    <li><label><input type="radio" name="q29" value="г"> г) термографией</label></li>
-  </ul>
-</section>
-<!-- 30 -->
-<section class="q">
-  <h3>30. Свойства пород, проявляющиеся при воздействии на них конкретных инструментов и механизмов, и соответствующие им характеристики называют:</h3>
-  <ul>
-    <li><label><input type="radio" name="q30" value="а"> а) физическими</label></li>
-    <li><label><input type="radio" name="q30" value="б" data-correct> б) горнотехнологическими</label></li>
-    <li><label><input type="radio" name="q30" value="в"> в) петрографическими</label></li>
-    <li><label><input type="radio" name="q30" value="г"> г) генетическими</label></li>
-  </ul>
-</section>
-<!-- 31 -->
-<section class="q">
-  <h3>31. Под понятием «внешнее поле» в физике горных пород подразумевают:</h3>
-  <ul>
-    <li><label><input type="radio" name="q31" value="а"> а) только температуру</label></li>
-    <li><label><input type="radio" name="q31" value="б"> б) только давление</label></li>
-    <li><label><input type="radio" name="q31" value="в" data-correct> в) тот вид энергии или вещества, под воздействием которого в данный момент находится порода</label></li>
-    <li><label><input type="radio" name="q31" value="г"> г) только электромагнитное поле</label></li>
-  </ul>
-</section>
-<!-- 32 -->
-<section class="q">
-  <h3>32. По степени связи минеральных зёрен и частиц все породы можно подразделить на:</h3>
-  <ul>
-    <li><label><input type="radio" name="q32" value="а"> а) плотные, пористые, трещиноватые</label></li>
-    <li><label><input type="radio" name="q32" value="б" data-correct> б) скальные, связные и рыхлые (раздельнозернистые)</label></li>
-    <li><label><input type="radio" name="q32" value="в"> в) однородные и неоднородные</label></li>
-    <li><label><input type="radio" name="q32" value="г"> г) изотропные и анизотропные</label></li>
-  </ul>
-</section>
-<!-- 33 -->
-<section class="q">
-  <h3>33. Скальные породы делятся на:</h3>
-  <ul>
-    <li><label><input type="radio" name="q33" value="а"> а) связные и рыхлые</label></li>
-    <li><label><input type="radio" name="q33" value="б" data-correct> б) плотные (непористые) и пористые</label></li>
-    <li><label><input type="radio" name="q33" value="в"> в) изотропные и анизотропные</label></li>
-    <li><label><input type="radio" name="q33" value="г"> г) однородные и слоистые</label></li>
-  </ul>
-</section>
+    <div class="question" id="q2">
+      <p class="qtext"><b>Вопрос 2.</b> В результате заполнения пор и трещин жидкостями и газами порода становится:</p>
+      <label class="opt"><input type="radio" name="q2" value="0"> а) однофазной средой</label>
+      <label class="opt"><input type="radio" name="q2" value="1"> б) многофазной средой</label>
+      <label class="opt"><input type="radio" name="q2" value="2"> в) двухфазной средой</label>
+      <label class="opt"><input type="radio" name="q2" value="3"> г) гомогенной средой</label>
+    </div>
 
-<p><button type="button" id="checkBtn" onclick="check()">Завершить тест</button> <span class="fio-msg" id="fioMsg"></span></p>
-</form>
+    <div class="question" id="q3">
+      <p class="qtext"><b>Вопрос 3.</b> Вода, которая наряду с другими молекулами и ионами входит в состав кристаллической решетки минералов, называется:</p>
+      <label class="opt"><input type="radio" name="q3" value="0"> а) химически связанной</label>
+      <label class="opt"><input type="radio" name="q3" value="1"> б) физически связанной</label>
+      <label class="opt"><input type="radio" name="q3" value="2"> в) свободной</label>
+      <label class="opt"><input type="radio" name="q3" value="3"> г) капиллярной</label>
+    </div>
 
+    <div class="question" id="q4">
+      <p class="qtext"><b>Вопрос 4.</b> Если вода в кристаллической решетке находится в виде молекул, то такая вода называется:</p>
+      <label class="opt"><input type="radio" name="q4" value="0"> а) конституционной</label>
+      <label class="opt"><input type="radio" name="q4" value="1"> б) кристаллизационной</label>
+      <label class="opt"><input type="radio" name="q4" value="2"> в) физически связанной</label>
+      <label class="opt"><input type="radio" name="q4" value="3"> г) гравитационной</label>
+    </div>
 
-<section id="gate">
-  <h3>Доступ к результатам — только преподаватель</h3>
-  <input type="password" id="passInput" placeholder="Пароль преподавателя">
-  <button type="button" onclick="unlock()">Показать результаты</button>
-  <span class="msg" id="gateMsg"></span>
-</section>
+    <div class="question" id="q5">
+      <p class="qtext"><b>Вопрос 5.</b> Кристаллизационная вода, как правило, удаляется из породы при температуре:</p>
+      <label class="opt"><input type="radio" name="q5" value="0"> а) 100—200°C</label>
+      <label class="opt"><input type="radio" name="q5" value="1"> б) 900—1300°С</label>
+      <label class="opt"><input type="radio" name="q5" value="2"> в) 600—900°С</label>
+      <label class="opt"><input type="radio" name="q5" value="3"> г) 200—600°С</label>
+    </div>
 
-<section id="result" class="locked">
-  <h2>Результат</h2>
-  <p class="stat" id="nameLine"></p>
-  <p class="stat" id="scoreLine"></p>
-  <p class="stat" id="percentLine"></p>
-  <p class="grade" id="gradeLine"></p>
-  <div id="details" class="teacher"></div>
-</section>
+    <div class="question" id="q6">
+      <p class="qtext"><b>Вопрос 6.</b> Температура выделения конституционной воды достигает:</p>
+      <label class="opt"><input type="radio" name="q6" value="0"> а) 600°C</label>
+      <label class="opt"><input type="radio" name="q6" value="1"> б) 900°С</label>
+      <label class="opt"><input type="radio" name="q6" value="2"> в) 1300°С</label>
+      <label class="opt"><input type="radio" name="q6" value="3"> г) 1500°С</label>
+    </div>
 
+    <div class="question" id="q7">
+      <p class="qtext"><b>Вопрос 7.</b> Вода, образующаяся при нагреве не входящих в кристаллическую решетку гидроксильных ионов (ОН и Н+), называется:</p>
+      <label class="opt"><input type="radio" name="q7" value="0"> а) кристаллизационной</label>
+      <label class="opt"><input type="radio" name="q7" value="1"> б) конституционной</label>
+      <label class="opt"><input type="radio" name="q7" value="2"> в) физически связанной</label>
+      <label class="opt"><input type="radio" name="q7" value="3"> г) свободной</label>
+    </div>
+
+    <div class="question" id="q8">
+      <p class="qtext"><b>Вопрос 8.</b> Вода, которая тесно соединена молекулярными силами притяжения с твердыми частицами породы, обволакивая их в виде пленки, называется:</p>
+      <label class="opt"><input type="radio" name="q8" value="0"> а) химически связанной</label>
+      <label class="opt"><input type="radio" name="q8" value="1"> б) физически связанной</label>
+      <label class="opt"><input type="radio" name="q8" value="2"> в) свободной</label>
+      <label class="opt"><input type="radio" name="q8" value="3"> г) гравитационной</label>
+    </div>
+
+    <div class="question" id="q9">
+      <p class="qtext"><b>Вопрос 9.</b> Количество физически связанной воды зависит от:</p>
+      <label class="opt"><input type="radio" name="q9" value="0"> а) температуры породы</label>
+      <label class="opt"><input type="radio" name="q9" value="1"> б) давления</label>
+      <label class="opt"><input type="radio" name="q9" value="2"> в) смачиваемости пород</label>
+      <label class="opt"><input type="radio" name="q9" value="3"> г) пористости пород</label>
+    </div>
+
+    <div class="question" id="q10">
+      <p class="qtext"><b>Вопрос 10.</b> Способность горной породы покрываться пленкой жидкости называется:</p>
+      <label class="opt"><input type="radio" name="q10" value="0"> а) проницаемостью</label>
+      <label class="opt"><input type="radio" name="q10" value="1"> б) смачиваемостью</label>
+      <label class="opt"><input type="radio" name="q10" value="2"> в) влагоемкостью</label>
+      <label class="opt"><input type="radio" name="q10" value="3"> г) гигроскопичностью</label>
+    </div>
+
+    <div class="question" id="q11">
+      <p class="qtext"><b>Вопрос 11.</b> Смачиваемость пород зависит от их:</p>
+      <label class="opt"><input type="radio" name="q11" value="0"> а) плотности</label>
+      <label class="opt"><input type="radio" name="q11" value="1"> б) пористости</label>
+      <label class="opt"><input type="radio" name="q11" value="2"> в) адсорбционной способности</label>
+      <label class="opt"><input type="radio" name="q11" value="3"> г) твердости</label>
+    </div>
+
+    <div class="question" id="q12">
+      <p class="qtext"><b>Вопрос 12.</b> Большинство пород относится к хорошо смачиваемым водой, то есть:</p>
+      <label class="opt"><input type="radio" name="q12" value="0"> а) гидрофильным</label>
+      <label class="opt"><input type="radio" name="q12" value="1"> б) гидрофобным</label>
+      <label class="opt"><input type="radio" name="q12" value="2"> в) нейтральным</label>
+      <label class="opt"><input type="radio" name="q12" value="3"> г) водоупорным</label>
+    </div>
+
+    <div class="question" id="q13">
+      <p class="qtext"><b>Вопрос 13.</b> Полностью или частично не смачиваемые породы являются:</p>
+      <label class="opt"><input type="radio" name="q13" value="0"> а) гидрофильными</label>
+      <label class="opt"><input type="radio" name="q13" value="1"> б) гидрофобными</label>
+      <label class="opt"><input type="radio" name="q13" value="2"> в) нейтральными</label>
+      <label class="opt"><input type="radio" name="q13" value="3"> г) капиллярными</label>
+    </div>
+
+    <div class="question" id="q14">
+      <p class="qtext"><b>Вопрос 14.</b> Наибольшее количество влаги, которое способна адсорбировать на своей поверхности горная порода из воздуха с относительной влажностью 94%, называется:</p>
+      <label class="opt"><input type="radio" name="q14" value="0"> а) молекулярной влагоемкостью</label>
+      <label class="opt"><input type="radio" name="q14" value="1"> б) естественной влажностью</label>
+      <label class="opt"><input type="radio" name="q14" value="2"> в) максимальной гигроскопичностью</label>
+      <label class="opt"><input type="radio" name="q14" value="3"> г) капиллярной влагоемкостью</label>
+    </div>
+
+    <div class="question" id="q15">
+      <p class="qtext"><b>Вопрос 15.</b> Молекулярная влагоемкость больше максимальной гигроскопичности за счет наличия в породе:</p>
+      <label class="opt"><input type="radio" name="q15" value="0"> а) химически связанной воды</label>
+      <label class="opt"><input type="radio" name="q15" value="1"> б) гравитационной воды</label>
+      <label class="opt"><input type="radio" name="q15" value="2"> в) свободной воды</label>
+      <label class="opt"><input type="radio" name="q15" value="3"> г) слабо связанной пленочной воды</label>
+    </div>
+
+    <div class="question" id="q16">
+      <p class="qtext"><b>Вопрос 16.</b> Способность влажных пород избирательно адсорбировать наряду с водой ионы из насыщающего породу раствора называется:</p>
+      <label class="opt"><input type="radio" name="q16" value="0"> а) смачиваемостью</label>
+      <label class="opt"><input type="radio" name="q16" value="1"> б) ионосорбционной способностью</label>
+      <label class="opt"><input type="radio" name="q16" value="2"> в) проницаемостью</label>
+      <label class="opt"><input type="radio" name="q16" value="3"> г) влагоемкостью</label>
+    </div>
+
+    <div class="question" id="q17">
+      <p class="qtext"><b>Вопрос 17.</b> Свободная вода в породах может находиться в виде:</p>
+      <label class="opt"><input type="radio" name="q17" value="0"> а) только капиллярной воды</label>
+      <label class="opt"><input type="radio" name="q17" value="1"> б) только гравитационной воды</label>
+      <label class="opt"><input type="radio" name="q17" value="2"> в) капиллярной воды и гравитационной воды</label>
+      <label class="opt"><input type="radio" name="q17" value="3"> г) только пленочной воды</label>
+    </div>
+
+    <div class="question" id="q18">
+      <p class="qtext"><b>Вопрос 18.</b> Капиллярная вода удерживается в мелких порах силами:</p>
+      <label class="opt"><input type="radio" name="q18" value="0"> а) тяжести</label>
+      <label class="opt"><input type="radio" name="q18" value="1"> б) давления</label>
+      <label class="opt"><input type="radio" name="q18" value="2"> в) капиллярного поднятия</label>
+      <label class="opt"><input type="radio" name="q18" value="3"> г) молекулярного притяжения</label>
+    </div>
+
+    <div class="question" id="q19">
+      <p class="qtext"><b>Вопрос 19.</b> Относительное количество воды, содержащейся в породах в природных условиях, называется:</p>
+      <label class="opt"><input type="radio" name="q19" value="0"> а) максимальной гигроскопичностью</label>
+      <label class="opt"><input type="radio" name="q19" value="1"> б) естественной влажностью</label>
+      <label class="opt"><input type="radio" name="q19" value="2"> в) молекулярной влагоемкостью</label>
+      <label class="opt"><input type="radio" name="q19" value="3"> г) водоотдачей</label>
+    </div>
+
+    <div class="question" id="q20">
+      <p class="qtext"><b>Вопрос 20.</b> Параметр, указывающий на степень насыщения породы водой, называется:</p>
+      <label class="opt"><input type="radio" name="q20" value="0"> а) коэффициентом проницаемости</label>
+      <label class="opt"><input type="radio" name="q20" value="1"> б) коэффициентом водонасыщения</label>
+      <label class="opt"><input type="radio" name="q20" value="2"> в) коэффициентом фильтрации</label>
+      <label class="opt"><input type="radio" name="q20" value="3"> г) коэффициентом пористости</label>
+    </div>
+
+    <div class="question" id="q21">
+      <p class="qtext"><b>Вопрос 21.</b> При любом механическом воздействии в породе остается:</p>
+      <label class="opt"><input type="radio" name="q21" value="0"> а) свободная вода</label>
+      <label class="opt"><input type="radio" name="q21" value="1"> б) гравитационная вода</label>
+      <label class="opt"><input type="radio" name="q21" value="2"> в) физически связанная вода</label>
+      <label class="opt"><input type="radio" name="q21" value="3"> г) капиллярная вода</label>
+    </div>
+
+    <div class="question" id="q22">
+      <p class="qtext"><b>Вопрос 22.</b> Способность породы отдавать воду под механическим воздействием и под действием сил гравитации характеризуется:</p>
+      <label class="opt"><input type="radio" name="q22" value="0"> а) водоотдачей</label>
+      <label class="opt"><input type="radio" name="q22" value="1"> б) проницаемостью</label>
+      <label class="opt"><input type="radio" name="q22" value="2"> в) влагоемкостью</label>
+      <label class="opt"><input type="radio" name="q22" value="3"> г) гигроскопичностью</label>
+    </div>
+
+    <div class="question" id="q23">
+      <p class="qtext"><b>Вопрос 23.</b> Чем больше молекулярная влагоемкость пород, тем их коэффициент водоотдачи:</p>
+      <label class="opt"><input type="radio" name="q23" value="0"> а) больше</label>
+      <label class="opt"><input type="radio" name="q23" value="1"> б) меньше</label>
+      <label class="opt"><input type="radio" name="q23" value="2"> в) не изменяется</label>
+      <label class="opt"><input type="radio" name="q23" value="3"> г) равен нулю</label>
+    </div>
+
+    <div class="question" id="q24">
+      <p class="qtext"><b>Вопрос 24.</b> Свойство породы пропускать сквозь себя флюиды называется:</p>
+      <label class="opt"><input type="radio" name="q24" value="0"> а) влагоемкостью</label>
+      <label class="opt"><input type="radio" name="q24" value="1"> б) проницаемостью</label>
+      <label class="opt"><input type="radio" name="q24" value="2"> в) смачиваемостью</label>
+      <label class="opt"><input type="radio" name="q24" value="3"> г) водоотдачей</label>
+    </div>
+
+    <div class="question" id="q25">
+      <p class="qtext"><b>Вопрос 25.</b> Параметр, представляющий собой скорость фильтрации газа или жидкости через породы, называется:</p>
+      <label class="opt"><input type="radio" name="q25" value="0"> а) коэффициентом проницаемости</label>
+      <label class="opt"><input type="radio" name="q25" value="1"> б) коэффициентом фильтрации</label>
+      <label class="opt"><input type="radio" name="q25" value="2"> в) коэффициентом водонасыщения</label>
+    </div>
+
+    <div class="question" id="q26">
+      <p class="qtext"><b>Вопрос 26.</b> Глины относятся к водоупорным, несмотря на то, что их пористость достигает 50% и более, потому что:</p>
+      <label class="opt"><input type="radio" name="q26" value="0"> а) они не содержат пор</label>
+      <label class="opt"><input type="radio" name="q26" value="1"> б) почти вся вода в них находится в связанном состоянии</label>
+      <label class="opt"><input type="radio" name="q26" value="2"> в) они имеют нулевую пористость</label>
+    </div>
+
+    <div class="question" id="q27">
+      <p class="qtext"><b>Вопрос 27.</b> У скальных пород различают проницаемость:</p>
+      <label class="opt"><input type="radio" name="q27" value="0"> а) только межгранулярную</label>
+      <label class="opt"><input type="radio" name="q27" value="1"> б) только трещинную</label>
+      <label class="opt"><input type="radio" name="q27" value="2"> в) межгранулярную и трещинную</label>
+      <label class="opt"><input type="radio" name="q27" value="3"> г) только капиллярную</label>
+    </div>
+
+    <div class="question" id="q28">
+      <p class="qtext"><b>Вопрос 28.</b> Коэффициент, равный количеству прослойков (или плоскостей ослабления), приходящихся на единицу объема породы, называется:</p>
+      <label class="opt"><input type="radio" name="q28" value="0"> а) коэффициентом неоднородности</label>
+      <label class="opt"><input type="radio" name="q28" value="1"> б) коэффициентом относительной слоистости</label>
+      <label class="opt"><input type="radio" name="q28" value="2"> в) коэффициентом проницаемости</label>
+      <label class="opt"><input type="radio" name="q28" value="3"> г) коэффициентом формы</label>
+    </div>
+
+    <div class="question" id="q29">
+      <p class="qtext"><b>Вопрос 29.</b> Метод, позволяющий установить наличие всех элементов, входящих в состав породы, называется:</p>
+      <label class="opt"><input type="radio" name="q29" value="0"> а) рентгеноструктурным</label>
+      <label class="opt"><input type="radio" name="q29" value="1"> б) рентгеноспектральным</label>
+      <label class="opt"><input type="radio" name="q29" value="2"> в) эмиссионным</label>
+      <label class="opt"><input type="radio" name="q29" value="3"> г) термографией</label>
+    </div>
+
+    <div class="question" id="q30">
+      <p class="qtext"><b>Вопрос 30.</b> Свойства пород, проявляющиеся при воздействии на них конкретных инструментов и механизмов, и соответствующие им характеристики называют:</p>
+      <label class="opt"><input type="radio" name="q30" value="0"> а) физическими</label>
+      <label class="opt"><input type="radio" name="q30" value="1"> б) горнотехнологическими</label>
+      <label class="opt"><input type="radio" name="q30" value="2"> в) петрографическими</label>
+      <label class="opt"><input type="radio" name="q30" value="3"> г) генетическими</label>
+    </div>
+
+    <div class="question" id="q31">
+      <p class="qtext"><b>Вопрос 31.</b> Под понятием «внешнее поле» в физике горных пород подразумевают:</p>
+      <label class="opt"><input type="radio" name="q31" value="0"> а) только температуру</label>
+      <label class="opt"><input type="radio" name="q31" value="1"> б) только давление</label>
+      <label class="opt"><input type="radio" name="q31" value="2"> в) тот вид энергии или вещества, под воздействием которого в данный момент находится порода</label>
+      <label class="opt"><input type="radio" name="q31" value="3"> г) только электромагнитное поле</label>
+    </div>
+
+    <div class="question" id="q32">
+      <p class="qtext"><b>Вопрос 32.</b> По степени связи минеральных зерен и частиц все породы можно подразделить на:</p>
+      <label class="opt"><input type="radio" name="q32" value="0"> а) плотные, пористые, трещиноватые</label>
+      <label class="opt"><input type="radio" name="q32" value="1"> б) скальные, связные и рыхлые (раздельнозернистые)</label>
+      <label class="opt"><input type="radio" name="q32" value="2"> в) однородные и неоднородные</label>
+      <label class="opt"><input type="radio" name="q32" value="3"> г) изотропные и анизотропные</label>
+    </div>
+
+    <div class="question" id="q33">
+      <p class="qtext"><b>Вопрос 33.</b> Скальные породы делятся на:</p>
+      <label class="opt"><input type="radio" name="q33" value="0"> а) связные и рыхлые</label>
+      <label class="opt"><input type="radio" name="q33" value="1"> б) плотные (непористые) и пористые</label>
+      <label class="opt"><input type="radio" name="q33" value="2"> в) изотропные и анизотропные</label>
+      <label class="opt"><input type="radio" name="q33" value="3"> г) однородные и слоистые</label>
+    </div>
+
+<div class="finish-block">
+    <button id="finishBtn" onclick="finishTest()">Завершить тест</button>
+    <div class="fio-error" id="fioError">Заполните поле «ФИО респондента»!</div>
+  </div>
+
+  <div class="result-block" id="resultBlock">
+    <h3>Результат теста</h3>
+    <p>ФИО респондента: <b id="rFio"></b></p>
+    <p>Верных ответов: <b id="rCorrect"></b>; неверных: <b id="rWrong"></b></p>
+    <p>Доля верных ответов: <b id="rPct"></b></p>
+    <p class="grade">Оценка: <span id="rGrade"></span></p>
+  </div>
+
+  <div class="teacher-block">
+    <h3>Для преподавателя</h3>
+    <p>Введите пароль, чтобы увидеть детальные ответы по вопросам:</p>
+    <input type="password" id="pw" placeholder="Пароль">
+    <button onclick="showDetails()">Показать</button>
+    <div class="pw-error" id="pwError">Неверный пароль!</div>
+    <div id="detailsWrap"></div>
+  </div>
+
+</div>
 <script>
-
-  const TEACHER_PASS = 'argo';
-  const TOTAL_SECONDS = 15 * 60;
-  let unlocked = false;
-  let finished = false;
-  let secondsLeft = TOTAL_SECONDS;
-  let timerId = null;
-
-  function unlock() {
-    const inp = document.getElementById('passInput');
-    const msg = document.getElementById('gateMsg');
-    if (inp.value === TEACHER_PASS) {
-      unlocked = true;
-      msg.textContent = '';
-      document.getElementById('gate').style.display = 'none';
-      if (finished) document.body.classList.add('teacher-visible');
-    } else {
-      msg.textContent = 'Неверный пароль';
-      inp.value = '';
-      inp.focus();
+var QUESTIONS = [
+    {
+      "text": "Наличие пор и трещин в породах предопределяет возможность их заполнения:",
+      "options": [
+        "только водой",
+        "только газами",
+        "различными жидкостями и газами",
+        "только нефтью"
+      ],
+      "correct": 2
+    },
+    {
+      "text": "В результате заполнения пор и трещин жидкостями и газами порода становится:",
+      "options": [
+        "однофазной средой",
+        "многофазной средой",
+        "двухфазной средой",
+        "гомогенной средой"
+      ],
+      "correct": 1
+    },
+    {
+      "text": "Вода, которая наряду с другими молекулами и ионами входит в состав кристаллической решетки минералов, называется:",
+      "options": [
+        "химически связанной",
+        "физически связанной",
+        "свободной",
+        "капиллярной"
+      ],
+      "correct": 0
+    },
+    {
+      "text": "Если вода в кристаллической решетке находится в виде молекул, то такая вода называется:",
+      "options": [
+        "конституционной",
+        "кристаллизационной",
+        "физически связанной",
+        "гравитационной"
+      ],
+      "correct": 1
+    },
+    {
+      "text": "Кристаллизационная вода, как правило, удаляется из породы при температуре:",
+      "options": [
+        "100—200°C",
+        "900—1300°С",
+        "600—900°С",
+        "200—600°С"
+      ],
+      "correct": 3
+    },
+    {
+      "text": "Температура выделения конституционной воды достигает:",
+      "options": [
+        "600°C",
+        "900°С",
+        "1300°С",
+        "1500°С"
+      ],
+      "correct": 2
+    },
+    {
+      "text": "Вода, образующаяся при нагреве не входящих в кристаллическую решетку гидроксильных ионов (ОН и Н+), называется:",
+      "options": [
+        "кристаллизационной",
+        "конституционной",
+        "физически связанной",
+        "свободной"
+      ],
+      "correct": 1
+    },
+    {
+      "text": "Вода, которая тесно соединена молекулярными силами притяжения с твердыми частицами породы, обволакивая их в виде пленки, называется:",
+      "options": [
+        "химически связанной",
+        "физически связанной",
+        "свободной",
+        "гравитационной"
+      ],
+      "correct": 1
+    },
+    {
+      "text": "Количество физически связанной воды зависит от:",
+      "options": [
+        "температуры породы",
+        "давления",
+        "смачиваемости пород",
+        "пористости пород"
+      ],
+      "correct": 2
+    },
+    {
+      "text": "Способность горной породы покрываться пленкой жидкости называется:",
+      "options": [
+        "проницаемостью",
+        "смачиваемостью",
+        "влагоемкостью",
+        "гигроскопичностью"
+      ],
+      "correct": 1
+    },
+    {
+      "text": "Смачиваемость пород зависит от их:",
+      "options": [
+        "плотности",
+        "пористости",
+        "адсорбционной способности",
+        "твердости"
+      ],
+      "correct": 2
+    },
+    {
+      "text": "Большинство пород относится к хорошо смачиваемым водой, то есть:",
+      "options": [
+        "гидрофильным",
+        "гидрофобным",
+        "нейтральным",
+        "водоупорным"
+      ],
+      "correct": 0
+    },
+    {
+      "text": "Полностью или частично не смачиваемые породы являются:",
+      "options": [
+        "гидрофильными",
+        "гидрофобными",
+        "нейтральными",
+        "капиллярными"
+      ],
+      "correct": 1
+    },
+    {
+      "text": "Наибольшее количество влаги, которое способна адсорбировать на своей поверхности горная порода из воздуха с относительной влажностью 94%, называется:",
+      "options": [
+        "молекулярной влагоемкостью",
+        "естественной влажностью",
+        "максимальной гигроскопичностью",
+        "капиллярной влагоемкостью"
+      ],
+      "correct": 2
+    },
+    {
+      "text": "Молекулярная влагоемкость больше максимальной гигроскопичности за счет наличия в породе:",
+      "options": [
+        "химически связанной воды",
+        "гравитационной воды",
+        "свободной воды",
+        "слабо связанной пленочной воды"
+      ],
+      "correct": 3
+    },
+    {
+      "text": "Способность влажных пород избирательно адсорбировать наряду с водой ионы из насыщающего породу раствора называется:",
+      "options": [
+        "смачиваемостью",
+        "ионосорбционной способностью",
+        "проницаемостью",
+        "влагоемкостью"
+      ],
+      "correct": 1
+    },
+    {
+      "text": "Свободная вода в породах может находиться в виде:",
+      "options": [
+        "только капиллярной воды",
+        "только гравитационной воды",
+        "капиллярной воды и гравитационной воды",
+        "только пленочной воды"
+      ],
+      "correct": 2
+    },
+    {
+      "text": "Капиллярная вода удерживается в мелких порах силами:",
+      "options": [
+        "тяжести",
+        "давления",
+        "капиллярного поднятия",
+        "молекулярного притяжения"
+      ],
+      "correct": 2
+    },
+    {
+      "text": "Относительное количество воды, содержащейся в породах в природных условиях, называется:",
+      "options": [
+        "максимальной гигроскопичностью",
+        "естественной влажностью",
+        "молекулярной влагоемкостью",
+        "водоотдачей"
+      ],
+      "correct": 1
+    },
+    {
+      "text": "Параметр, указывающий на степень насыщения породы водой, называется:",
+      "options": [
+        "коэффициентом проницаемости",
+        "коэффициентом водонасыщения",
+        "коэффициентом фильтрации",
+        "коэффициентом пористости"
+      ],
+      "correct": 1
+    },
+    {
+      "text": "При любом механическом воздействии в породе остается:",
+      "options": [
+        "свободная вода",
+        "гравитационная вода",
+        "физически связанная вода",
+        "капиллярная вода"
+      ],
+      "correct": 2
+    },
+    {
+      "text": "Способность породы отдавать воду под механическим воздействием и под действием сил гравитации характеризуется:",
+      "options": [
+        "водоотдачей",
+        "проницаемостью",
+        "влагоемкостью",
+        "гигроскопичностью"
+      ],
+      "correct": 0
+    },
+    {
+      "text": "Чем больше молекулярная влагоемкость пород, тем их коэффициент водоотдачи:",
+      "options": [
+        "больше",
+        "меньше",
+        "не изменяется",
+        "равен нулю"
+      ],
+      "correct": 1
+    },
+    {
+      "text": "Свойство породы пропускать сквозь себя флюиды называется:",
+      "options": [
+        "влагоемкостью",
+        "проницаемостью",
+        "смачиваемостью",
+        "водоотдачей"
+      ],
+      "correct": 1
+    },
+    {
+      "text": "Параметр, представляющий собой скорость фильтрации газа или жидкости через породы, называется:",
+      "options": [
+        "коэффициентом проницаемости",
+        "коэффициентом фильтрации",
+        "коэффициентом водонасыщения"
+      ],
+      "correct": 1
+    },
+    {
+      "text": "Глины относятся к водоупорным, несмотря на то, что их пористость достигает 50% и более, потому что:",
+      "options": [
+        "они не содержат пор",
+        "почти вся вода в них находится в связанном состоянии",
+        "они имеют нулевую пористость"
+      ],
+      "correct": 1
+    },
+    {
+      "text": "У скальных пород различают проницаемость:",
+      "options": [
+        "только межгранулярную",
+        "только трещинную",
+        "межгранулярную и трещинную",
+        "только капиллярную"
+      ],
+      "correct": 2
+    },
+    {
+      "text": "Коэффициент, равный количеству прослойков (или плоскостей ослабления), приходящихся на единицу объема породы, называется:",
+      "options": [
+        "коэффициентом неоднородности",
+        "коэффициентом относительной слоистости",
+        "коэффициентом проницаемости",
+        "коэффициентом формы"
+      ],
+      "correct": 1
+    },
+    {
+      "text": "Метод, позволяющий установить наличие всех элементов, входящих в состав породы, называется:",
+      "options": [
+        "рентгеноструктурным",
+        "рентгеноспектральным",
+        "эмиссионным",
+        "термографией"
+      ],
+      "correct": 1
+    },
+    {
+      "text": "Свойства пород, проявляющиеся при воздействии на них конкретных инструментов и механизмов, и соответствующие им характеристики называют:",
+      "options": [
+        "физическими",
+        "горнотехнологическими",
+        "петрографическими",
+        "генетическими"
+      ],
+      "correct": 1
+    },
+    {
+      "text": "Под понятием «внешнее поле» в физике горных пород подразумевают:",
+      "options": [
+        "только температуру",
+        "только давление",
+        "тот вид энергии или вещества, под воздействием которого в данный момент находится порода",
+        "только электромагнитное поле"
+      ],
+      "correct": 2
+    },
+    {
+      "text": "По степени связи минеральных зерен и частиц все породы можно подразделить на:",
+      "options": [
+        "плотные, пористые, трещиноватые",
+        "скальные, связные и рыхлые (раздельнозернистые)",
+        "однородные и неоднородные",
+        "изотропные и анизотропные"
+      ],
+      "correct": 1
+    },
+    {
+      "text": "Скальные породы делятся на:",
+      "options": [
+        "связные и рыхлые",
+        "плотные (непористые) и пористые",
+        "изотропные и анизотропные",
+        "однородные и слоистые"
+      ],
+      "correct": 1
     }
+  ];
+var TIME_LIMIT = 30 * 60;
+var timeLeft = TIME_LIMIT;
+var finished = false;
+var timerId = setInterval(tick, 1000);
+
+function tick() {
+  timeLeft--;
+  var m = Math.floor(timeLeft / 60), s = timeLeft % 60;
+  var bar = document.getElementById('timerBar');
+  bar.textContent = 'Осталось времени: ' + m + ':' + (s < 10 ? '0' : '') + s;
+  if (timeLeft <= 60) bar.classList.add('low');
+  if (timeLeft <= 0) { clearInterval(timerId); finishTest(true); }
+}
+
+function answers() {
+  var res = [];
+  for (var i = 0; i < QUESTIONS.length; i++) {
+    var chosen = -1;
+    var radios = document.getElementsByName('q' + (i + 1));
+    for (var j = 0; j < radios.length; j++) if (radios[j].checked) chosen = parseInt(radios[j].value);
+    res.push(chosen);
   }
+  return res;
+}
 
-  function fmtTime(s) {
-    const m = Math.floor(s / 60), r = s % 60;
-    return (m < 10 ? '0' : '') + m + ':' + (r < 10 ? '0' : '') + r;
+function gradeFor(pct) {
+  if (pct >= 81) return 'Отлично';
+  if (pct >= 71) return 'Хорошо';
+  if (pct >= 60) return 'Удовлетворительно';
+  return 'Неудовлетворительно';
+}
+
+function finishTest(byTime) {
+  if (finished) return;
+  var fio = document.getElementById('fio').value.trim();
+  if (!fio) {
+    document.getElementById('fioError').style.display = 'block';
+    if (!byTime) return;
   }
+  finished = true;
+  clearInterval(timerId);
+  var bar = document.getElementById('timerBar');
+  var m = Math.floor(Math.max(timeLeft,0) / 60), s = Math.max(timeLeft,0) % 60;
+  bar.textContent = 'Время истекло' + (byTime ? ' — тест завершён автоматически' : ' — тест завершён') + ' (' + m + ':' + (s < 10 ? '0' : '') + s + ')';
 
-  function startTimer() {
-    document.getElementById('timer').textContent = fmtTime(secondsLeft);
-    timerId = setInterval(() => {
-      secondsLeft--;
-      document.getElementById('timer').textContent = fmtTime(Math.max(secondsLeft, 0));
-      document.getElementById('timer').classList.toggle('time-low', secondsLeft <= 60);
-      if (secondsLeft <= 0) {
-        clearInterval(timerId);
-        finish(true);
-      }
-    }, 1000);
+  var ans = answers();
+  var correct = 0;
+  for (var i = 0; i < QUESTIONS.length; i++) if (ans[i] === QUESTIONS[i].correct) correct++;
+  var total = QUESTIONS.length;
+  var wrong = total - correct;
+  var pct = Math.round(correct / total * 100);
+  var grade = gradeFor(pct);
+
+  document.getElementById('fioError').style.display = 'none';
+  document.getElementById('rFio').textContent = fio || '—';
+  document.getElementById('rCorrect').textContent = correct;
+  document.getElementById('rWrong').textContent = wrong;
+  document.getElementById('rPct').textContent = pct + '%';
+  document.getElementById('rGrade').textContent = grade;
+  document.getElementById('resultBlock').style.display = 'block';
+  document.getElementById('finishBtn').disabled = true;
+  document.getElementById('resultBlock').scrollIntoView({behavior:'smooth'});
+}
+
+function showDetails() {
+  var pw = document.getElementById('pw').value;
+  if (pw !== 'argo') { document.getElementById('pwError').style.display = 'block'; return; }
+  document.getElementById('pwError').style.display = 'none';
+  var ans = answers();
+  var html = '<table class="details"><tr><th>№</th><th>Ваш ответ</th><th>Правильный ответ</th><th>Верно?</th></tr>';
+  var letters = 'абвгд';
+  for (var i = 0; i < QUESTIONS.length; i++) {
+    var q = QUESTIONS[i];
+    var given = ans[i] >= 0 ? letters[ans[i]] + ') ' + q.options[ans[i]] : '—';
+    var right = letters[q.correct] + ') ' + q.options[q.correct];
+    var ok = ans[i] === q.correct;
+    html += '<tr><td>' + (i + 1) + '</td><td>' + given + '</td><td>' + right +
+            '</td><td class="' + (ok ? 'ok">да' : 'bad">нет') + '</td></tr>';
   }
-
-  function stopTimer() {
-    if (timerId) { clearInterval(timerId); timerId = null; }
-    document.getElementById('timer').textContent = fmtTime(Math.max(secondsLeft, 0));
-  }
-
-  function check() { finish(false); }
-
-  function finish(auto) {
-    if (finished) return;
-    const nameInput = document.getElementById('fullName');
-    const name = nameInput.value.trim();
-    const msg = document.getElementById('fioMsg');
-    if (!auto && !name) {
-      msg.textContent = 'Заполните поле «ФИО респондента»!';
-      nameInput.focus();
-      return;
-    }
-    finished = true;
-    stopTimer();
-    document.getElementById('checkBtn').disabled = true;
-    document.getElementById('nameLine').textContent = name ? 'Респондент: ' + name : 'Респондент не указан';
-
-    const form = document.getElementById('quiz');
-    let correct = 0, wrong = 0, total = 0;
-    const lines = [];
-    const qSections = form.querySelectorAll('.q');
-    qSections.forEach(sec => {
-      const qNum = sec.querySelector('h3').textContent.match(/^\d+/);
-      const radios = sec.querySelectorAll('input[type=radio]');
-      let selected = null, right = null;
-      radios.forEach(r => {
-        if (r.checked) selected = r.value;
-        if (r.hasAttribute('data-correct')) right = r.value;
-      });
-      total++;
-      let status = '';
-      if (selected === right) { correct++; status = '✓ верно'; }
-      else { wrong++; status = '✗ неверно (правильный: ' + (right || '—') + ')'; }
-      lines.push('Вопрос ' + (qNum ? qNum[0] : '?') + ': ' + status);
-    });
-
-    document.getElementById('scoreLine').textContent = 'Верных ответов: ' + correct + ', неверных: ' + wrong;
-    const pct = total ? Math.round(correct / total * 100) : 0;
-    document.getElementById('percentLine').textContent = 'Доля верных: ' + pct + '%';
-
-    let grade = '';
-    if (pct >= 81) grade = 'Отлично';
-    else if (pct >= 71) grade = 'Хорошо';
-    else if (pct >= 60) grade = 'Удовлетворительно';
-    else grade = 'Неудовлетворительно';
-    document.getElementById('gradeLine').textContent = 'Оценка: ' + grade;
-
-    document.getElementById('details').innerHTML =
-      '<h3>Ответы (видит только преподаватель)</h3><ul>' +
-      lines.map(l => '<li>' + l + '</li>').join('') + '</ul>';
-
-    document.getElementById('result').classList.remove('locked');
-    if (unlocked) document.body.classList.add('teacher-visible');
-  }
-
-  startTimer();
+  html += '</table>';
+  document.getElementById('detailsWrap').innerHTML = html;
+}
 </script>
 </body>
 </html>
