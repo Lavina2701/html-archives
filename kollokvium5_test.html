@@ -1,426 +1,603 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-<meta charset="UTF-8">
+<meta charset="utf-8">
 <title>Коллоквиум 5 — тест</title>
 <style>
-  body { font-family: Arial, sans-serif; max-width: 860px; margin: 2rem auto; padding: 0 1rem; color: #222; }
-  .q { margin-bottom: 1.4rem; }
-  .q h3 { margin: 0 0 .4rem; }
-  .q ul { list-style: none; padding: 0; margin: 0; }
-  .q li { margin: .25rem 0; }
-  .q label { cursor: pointer; }
-  #result { margin-top: 2rem; padding: 1rem; border: 1px solid #ccc; background: #fafafa; }
-  #result h2 { margin-top: 0; }
-  .ok { color: #1a7f37; font-weight: bold; }
-  .wrong { color: #b00020; font-weight: bold; }
-  .teacher { display: none; }
-  .teacher-visible .teacher { display: block; }
-  .stat { font-size: 1.1rem; margin: .6rem 0; }
-  .grade { font-size: 1.3rem; font-weight: bold; margin-top: .8rem; }
-
-  #result.locked { display: none; }
-  #gate { margin: 1rem 0; padding: 1rem; border: 1px solid #999; background: #f4f4f4; }
-  #gate input { padding: .4rem; width: 240px; }
-  #gate button { padding: .4rem .8rem; }
-  #gate .msg { color: #b00020; margin-left: .6rem; }
-
-
-  #timerBox { position: sticky; top: 0; z-index: 5; background: #fff; padding: .5rem 0; border-bottom: 2px solid #333; font-size: 1.4rem; font-weight: bold; }
-  #timer.time-low { color: #b00020; }
-  .fio-msg { color: #b00020; font-weight: bold; margin-left: .6rem; }
+  body { font-family: Georgia, 'Times New Roman', serif; background:#f4f1ec; margin:0; padding:0 0 60px; color:#222; }
+  .wrap { max-width: 860px; margin: 0 auto; padding: 0 16px; }
+  header { background:#2c3e50; color:#fff; padding:22px 16px; text-align:center; }
+  header h1 { margin:0; font-size:26px; font-weight:normal; letter-spacing:.5px; }
+  header p { margin:6px 0 0; opacity:.85; font-size:14px; }
+  .timer-bar { position: sticky; top: 0; z-index: 10; background:#fff8e6; border-bottom:2px solid #d4b106;
+    padding:10px 16px; text-align:center; font-size:18px; font-weight:bold; color:#6b5900; }
+  .timer-bar.low { background:#fdecea; border-bottom-color:#c0392b; color:#c0392b; }
+  .fio-block { background:#fff; border:1px solid #d8d2c5; border-radius:8px; padding:16px 20px; margin:20px 0; }
+  .fio-block label { font-weight:bold; }
+  .fio-block input[type=text] { width:100%; max-width:480px; padding:8px 10px; font-size:16px;
+    border:1px solid #b9b19e; border-radius:5px; margin-top:6px; font-family:inherit; box-sizing:border-box; }
+  .question { background:#fff; border:1px solid #d8d2c5; border-radius:8px; padding:14px 20px; margin:14px 0; }
+  .qtext { margin:0 0 10px; font-size:17px; }
+  .opt { display:block; padding:5px 0 5px 26px; text-indent:-26px; line-height:1.45; cursor:pointer; }
+  .opt input { margin-right:8px; vertical-align:middle; }
+  .finish-block { background:#fff; border:2px solid #2c3e50; border-radius:8px; padding:18px 20px; margin:24px 0; text-align:center; }
+  .finish-block button { background:#2c3e50; color:#fff; font-size:18px; padding:12px 34px; border:none;
+    border-radius:6px; cursor:pointer; font-family:inherit; }
+  .finish-block button:hover:not(:disabled) { background:#1a252f; }
+  .finish-block button:disabled { background:#9aa7b0; cursor:not-allowed; }
+  .fio-error { color:#c0392b; font-weight:bold; margin-top:10px; display:none; }
+  .result-block { background:#eef7ee; border:2px solid #2e7d32; border-radius:8px; padding:16px 22px; margin:20px 0; display:none; }
+  .result-block h3 { margin:0 0 10px; color:#2e7d32; }
+  .result-block p { margin:5px 0; font-size:17px; }
+  .result-block .grade { font-size:20px; font-weight:bold; margin-top:8px; }
+  .teacher-block { background:#f9f3ff; border:1px dashed #8e44ad; border-radius:8px; padding:16px 20px; margin:30px 0; }
+  .teacher-block h3 { margin:0 0 8px; color:#6c3483; }
+  .teacher-block input[type=password] { padding:7px 10px; border:1px solid #b39ddb; border-radius:5px; font-size:15px; }
+  .teacher-block button { padding:7px 16px; margin-left:8px; border:none; border-radius:5px; background:#8e44ad; color:#fff; cursor:pointer; font-family:inherit; }
+  .pw-error { color:#c0392b; margin-top:8px; display:none; }
+  table.details { border-collapse:collapse; width:100%; margin-top:14px; font-size:15px; }
+  table.details th, table.details td { border:1px solid #c4b7d8; padding:7px 10px; text-align:left; vertical-align:top; }
+  table.details th { background:#ede4f7; }
+  .ok { color:#2e7d32; font-weight:bold; }
+  .bad { color:#c0392b; font-weight:bold; }
 </style>
 </head>
 <body>
-<h1>Коллоквиум 5. Тепловые, электромагнитные и радиоактивные свойства пород</h1>
+<header>
+  <h1>Коллоквиум 5 — тест</h1>
+  <p>Тепловые, электромагнитные и радиоактивные свойства пород</p>
+</header>
+<div class="timer-bar" id="timerBar">Осталось времени: 20:00</div>
+<div class="wrap">
 
-<div id="timerBox">Осталось времени: <span id="timer">15:00</span></div>
+  <div class="fio-block">
+    <label for="fio">ФИО респондента:</label><br>
+    <input type="text" id="fio" placeholder="Введите фамилию, имя, группу">
+  </div>
 
-<section class="q">
-  <h3>ФИО респондента</h3>
-  <input type="text" id="fullName" placeholder="Фамилия Имя Отчество" style="width:100%;padding:.4rem;">
-</section>
+    <div class="question" id="q1">
+      <p class="qtext"><b>Вопрос 1.</b> Что характеризует удельная теплоёмкость породы?</p>
+      <label class="opt"><input type="radio" name="q1" value="0"> а) Количество тепла, необходимое для нагрева единицы массы породы на один градус</label>
+      <label class="opt"><input type="radio" name="q1" value="1"> б) Скорость распространения изотермической поверхности в породе</label>
+      <label class="opt"><input type="radio" name="q1" value="2"> в) Количество тепла, проходящего через единицу площади в единицу времени</label>
+      <label class="opt"><input type="radio" name="q1" value="3"> г) Способность породы накапливать тепловую энергию</label>
+    </div>
+    <div class="question" id="q2">
+      <p class="qtext"><b>Вопрос 2.</b> Какие два типа теплопроводности бывают?</p>
+      <label class="opt"><input type="radio" name="q2" value="0"> а) Электронная и фононная</label>
+      <label class="opt"><input type="radio" name="q2" value="1"> б) Ионная и электронная</label>
+      <label class="opt"><input type="radio" name="q2" value="2"> в) Фононная и ионная</label>
+      <label class="opt"><input type="radio" name="q2" value="3"> г) Ионная и конвективная</label>
+    </div>
+    <div class="question" id="q3">
+      <p class="qtext"><b>Вопрос 3.</b> Что характеризует температуропроводность породы?</p>
+      <label class="opt"><input type="radio" name="q3" value="0"> а) Количество тепла, проходящего через единицу площади в единицу времени</label>
+      <label class="opt"><input type="radio" name="q3" value="1"> б) Скорость распространения изотермической поверхности в породе</label>
+      <label class="opt"><input type="radio" name="q3" value="2"> в) Степень линейного расширения породы</label>
+    </div>
+    <div class="question" id="q4">
+      <p class="qtext"><b>Вопрос 4.</b> Для каких сред характерна электронная теплопроводность?</p>
+      <label class="opt"><input type="radio" name="q4" value="0"> а) Диэлектриков и металлов</label>
+      <label class="opt"><input type="radio" name="q4" value="1"> б) Металлов и полупроводников</label>
+      <label class="opt"><input type="radio" name="q4" value="2"> в) Полупроводников и газов</label>
+      <label class="opt"><input type="radio" name="q4" value="3"> г) Газов и диэлектриков</label>
+    </div>
+    <div class="question" id="q5">
+      <p class="qtext"><b>Вопрос 5.</b> Что такое теплопередача в гп?</p>
+      <label class="opt"><input type="radio" name="q5" value="0"> а) Процесс, когда тепло проходит через какую-то граничную поверхность из одной гп в другую, имеющую отличные от первой тепловые свойства</label>
+      <label class="opt"><input type="radio" name="q5" value="1"> б) Процесс генерации тепла за счёт радиоактивного распада элементов непосредственно в породе</label>
+      <label class="opt"><input type="radio" name="q5" value="2"> в) Это способность породы отражать тепловое излучение</label>
+    </div>
+    <div class="question" id="q6">
+      <p class="qtext"><b>Вопрос 6.</b> От чего зависит теплоёмкость породы?</p>
+      <label class="opt"><input type="radio" name="q6" value="0"> а) От того, находится ли порода в аморфном или кристаллическом состоянии</label>
+      <label class="opt"><input type="radio" name="q6" value="1"> б) От зернистости породы</label>
+      <label class="opt"><input type="radio" name="q6" value="2"> в) От слоистости породы</label>
+      <label class="opt"><input type="radio" name="q6" value="3"> г) От пористости породы</label>
+    </div>
+    <div class="question" id="q7">
+      <p class="qtext"><b>Вопрос 7.</b> Как коэффициент линейного теплового расширения зависит от энергии кристаллической решётки?</p>
+      <label class="opt"><input type="radio" name="q7" value="0"> а) Увеличивается с ростом энергии кристаллической решётки</label>
+      <label class="opt"><input type="radio" name="q7" value="1"> б) Уменьшается с увеличением энергии кристаллической решётки</label>
+      <label class="opt"><input type="radio" name="q7" value="2"> в) Не зависит от энергии кристаллической решётки</label>
+      <label class="opt"><input type="radio" name="q7" value="3"> г) Зависит нелинейно</label>
+    </div>
+    <div class="question" id="q8">
+      <p class="qtext"><b>Вопрос 8.</b> Какие разновидности рыхлых пород выделяют?</p>
+      <label class="opt"><input type="radio" name="q8" value="0"> а) Ячеистые и зернистые</label>
+      <label class="opt"><input type="radio" name="q8" value="1"> б) Зернистые и слоистые</label>
+      <label class="opt"><input type="radio" name="q8" value="2"> в) Слоистые и пористые</label>
+      <label class="opt"><input type="radio" name="q8" value="3"> г) Пористые и ячеистые</label>
+    </div>
+    <div class="question" id="q9">
+      <p class="qtext"><b>Вопрос 9.</b> Что такое поляризация горных пород?</p>
+      <label class="opt"><input type="radio" name="q9" value="0"> а) Явление, при котором в породе под действием внешнего электрического поля происходит смещение связанных зарядов</label>
+      <label class="opt"><input type="radio" name="q9" value="1"> б) Способность породы проводить электрический ток за счёт движения свободных электронов</label>
+      <label class="opt"><input type="radio" name="q9" value="2"> в) Перенос зарядов из одной точки проводника в другую</label>
+      <label class="opt"><input type="radio" name="q9" value="3"> г) Самопроизвольное возникновение постоянного электрического тока в породе без внешнего источника</label>
+    </div>
+    <div class="question" id="q10">
+      <p class="qtext"><b>Вопрос 10.</b> Как осуществляется теплопроводность при ячеистом строении рыхлых пород?</p>
+      <label class="opt"><input type="radio" name="q10" value="0"> а) Через контакты между частицами</label>
+      <label class="opt"><input type="radio" name="q10" value="1"> б) Через стенки ячеек</label>
+      <label class="opt"><input type="radio" name="q10" value="2"> в) Через поры, заполненные воздухом</label>
+      <label class="opt"><input type="radio" name="q10" value="3"> г) Через электронный обмен</label>
+    </div>
+    <div class="question" id="q11">
+      <p class="qtext"><b>Вопрос 11.</b> Какие виды поляризации бывают?</p>
+      <label class="opt"><input type="radio" name="q11" value="0"> а) Электронная, ионная, дипольная, макроструктурная, электрохимическая</label>
+      <label class="opt"><input type="radio" name="q11" value="1"> б) Магнитная, радиоактивная, тепловая</label>
+      <label class="opt"><input type="radio" name="q11" value="2"> в) Ориентационная, объемная, химическая, электрическая</label>
+      <label class="opt"><input type="radio" name="q11" value="3"> г) Окислительная, ковалентная, индукционная</label>
+    </div>
+    <div class="question" id="q12">
+      <p class="qtext"><b>Вопрос 12.</b> Что такое электрострикция?</p>
+      <label class="opt"><input type="radio" name="q12" value="0"> а) Поляризация, возникающая в результате смещения электронных орбит</label>
+      <label class="opt"><input type="radio" name="q12" value="1"> б) Свойство всех диэлектриков, приводящее к изменению их размеров и формы при приложении электрического поля</label>
+      <label class="opt"><input type="radio" name="q12" value="2"> в) Ориентация диполей по внешнему полю</label>
+      <label class="opt"><input type="radio" name="q12" value="3"> г) Явление постепенного роста намагниченности гп во времени</label>
+    </div>
+    <div class="question" id="q13">
+      <p class="qtext"><b>Вопрос 13.</b> С чем связано намагничивание породы?</p>
+      <label class="opt"><input type="radio" name="q13" value="0"> а) С изменением индукции магнитного поля при внесении в него породы</label>
+      <label class="opt"><input type="radio" name="q13" value="1"> б) С изменением электропроводности породы</label>
+      <label class="opt"><input type="radio" name="q13" value="2"> в) С изменением поляризации породы</label>
+    </div>
+    <div class="question" id="q14">
+      <p class="qtext"><b>Вопрос 14.</b> Какие породы называются парамагнитными?</p>
+      <label class="opt"><input type="radio" name="q14" value="0"> а) Породы, атомы которых при отсутствии внешнего поля обладают магнитными моментами</label>
+      <label class="opt"><input type="radio" name="q14" value="1"> б) Породы, у которых магнитные моменты всех электронов атома компенсируют друг друга</label>
+      <label class="opt"><input type="radio" name="q14" value="2"> в) Породы, у которых целые объёмы (домены) обладают магнитными моментами при отсутствии внешнего поля</label>
+      <label class="opt"><input type="radio" name="q14" value="3"> г) Породы, которые не намагничены при отсутствии внешнего поля</label>
+    </div>
+    <div class="question" id="q15">
+      <p class="qtext"><b>Вопрос 15.</b> Что характеризует коэрцитивная сила?</p>
+      <label class="opt"><input type="radio" name="q15" value="0"> а) Скорость изменения намагниченности во времени</label>
+      <label class="opt"><input type="radio" name="q15" value="1"> б) Напряжённость поля, при которой происходит полное намагничивание</label>
+      <label class="opt"><input type="radio" name="q15" value="2"> в) Способность породы сохранять намагниченность</label>
+      <label class="opt"><input type="radio" name="q15" value="3"> г) Напряжённость поля, при которой происходит полное размагничивание</label>
+    </div>
+    <div class="question" id="q16">
+      <p class="qtext"><b>Вопрос 16.</b> Что называется электропроводностью?</p>
+      <label class="opt"><input type="radio" name="q16" value="0"> а) Перенос зарядов из одной точки проводника в другую, осуществляемый электронами и ионами</label>
+      <label class="opt"><input type="radio" name="q16" value="1"> б) Смещение связанных зарядов под действием внешнего электрического поля</label>
+      <label class="opt"><input type="radio" name="q16" value="2"> в) Изменение размеров диэлектрика при приложении электрического поля</label>
+      <label class="opt"><input type="radio" name="q16" value="3"> г) Явление постепенного снижения напряженности породы</label>
+    </div>
+    <div class="question" id="q17">
+      <p class="qtext"><b>Вопрос 17.</b> Какими видами проводимости не может осуществляться прохождение электрического тока через горные породы?</p>
+      <label class="opt"><input type="radio" name="q17" value="0"> а) Ионная проводимость (с переносом вещества)</label>
+      <label class="opt"><input type="radio" name="q17" value="1"> б) Электронная проводимость (без переноса вещества)</label>
+      <label class="opt"><input type="radio" name="q17" value="2"> в) Дырочная проводимость (без переноса вещества)</label>
+      <label class="opt"><input type="radio" name="q17" value="3"> г) Фононная проводимость (без переноса вещества)</label>
+    </div>
+    <div class="question" id="q18">
+      <p class="qtext"><b>Вопрос 18.</b> Какие виды естественных электрических полей в массивах пород бывают?</p>
+      <label class="opt"><input type="radio" name="q18" value="0"> а) Теллурические, локальные</label>
+      <label class="opt"><input type="radio" name="q18" value="1"> б) Региональные, индукционные</label>
+      <label class="opt"><input type="radio" name="q18" value="2"> в) Активные, термоэлектрические</label>
+    </div>
+    <div class="question" id="q19">
+      <p class="qtext"><b>Вопрос 19.</b> Что является причиной теллурических полей?</p>
+      <label class="opt"><input type="radio" name="q19" value="0"> а) Изменения электрического состояния ионосферы под воздействием солнечного излучения и неравномерная ионизация ионосферы</label>
+      <label class="opt"><input type="radio" name="q19" value="1"> б) Равномерная ионизация ионосферы</label>
+      <label class="opt"><input type="radio" name="q19" value="2"> в) Окислительно-восстановительные реакции в породах</label>
+      <label class="opt"><input type="radio" name="q19" value="3"> г) Намагничивание пород</label>
+    </div>
+    <div class="question" id="q20">
+      <p class="qtext"><b>Вопрос 20.</b> Какие вариации геомагнитного поля существуют?</p>
+      <label class="opt"><input type="radio" name="q20" value="0"> а) Суточные, годовые и вековые</label>
+      <label class="opt"><input type="radio" name="q20" value="1"> б) Годовые, вековые и тысячелетние</label>
+      <label class="opt"><input type="radio" name="q20" value="2"> в) Часовые, суточные и ежемесячные</label>
+    </div>
+    <div class="question" id="q21">
+      <p class="qtext"><b>Вопрос 21.</b> К чему приводят вариации геомагнитного поля?</p>
+      <label class="opt"><input type="radio" name="q21" value="0"> а) К изменению величины остаточной намагниченности пород</label>
+      <label class="opt"><input type="radio" name="q21" value="1"> б) К изменению величины индуктивной намагниченности пород</label>
+      <label class="opt"><input type="radio" name="q21" value="2"> в) К изменению направления остаточной намагниченности пород</label>
+      <label class="opt"><input type="radio" name="q21" value="3"> г) К изменению магнитных свойств пород</label>
+      <label class="opt"><input type="radio" name="q21" value="4"> д) все перечисленные</label>
+    </div>
+    <div class="question" id="q22">
+      <p class="qtext"><b>Вопрос 22.</b> Чем оценивается величина радиоактивности горных пород?</p>
+      <label class="opt"><input type="radio" name="q22" value="0"> а) Удельной радиоактивностью</label>
+      <label class="opt"><input type="radio" name="q22" value="1"> б) Удельным γ-излучением</label>
+      <label class="opt"><input type="radio" name="q22" value="2"> в) Сечением рассеяния и захвата</label>
+      <label class="opt"><input type="radio" name="q22" value="3"> г) Относительным α-излучением</label>
+    </div>
+    <div class="question" id="q23">
+      <p class="qtext"><b>Вопрос 23.</b> Что происходит при поглощении γ-кванта (фотоэлектрический эффект)?</p>
+      <label class="opt"><input type="radio" name="q23" value="0"> а) γ-квант вырывает электрон из электронной оболочки атома и передаёт электрону всю свою энергию</label>
+      <label class="opt"><input type="radio" name="q23" value="1"> б) γ-квант не передаёт электрону всю свою энергию</label>
+      <label class="opt"><input type="radio" name="q23" value="2"> в) γ-квант передаёт электрону только часть своей энергии</label>
+      <label class="opt"><input type="radio" name="q23" value="3"> г) Меняется направление движения кванта</label>
+    </div>
+    <div class="question" id="q24">
+      <p class="qtext"><b>Вопрос 24.</b> Что представляет собой рассеяние γ-лучей (Комптон-эффект)?</p>
+      <label class="opt"><input type="radio" name="q24" value="0"> а) Передача γ-квантом электрону атома только части своей энергии, уменьшение энергии кванта, изменение направления движения кванта</label>
+      <label class="opt"><input type="radio" name="q24" value="1"> б) Изменение направления движения электрона</label>
+      <label class="opt"><input type="radio" name="q24" value="2"> в) Увеличение энергии кванта</label>
+      <label class="opt"><input type="radio" name="q24" value="3"> г) Направление движения кванта остаётся без изменения</label>
+    </div>
+    <div class="question" id="q25">
+      <p class="qtext"><b>Вопрос 25.</b> Чему равен полный коэффициент поглощения γ-лучей?</p>
+      <label class="opt"><input type="radio" name="q25" value="0"> а) Сумме коэффициентов собственно поглощения и рассеяния</label>
+      <label class="opt"><input type="radio" name="q25" value="1"> б) Разности коэффициентов поглощения и рассеяния</label>
+      <label class="opt"><input type="radio" name="q25" value="2"> в) Произведению коэффициентов поглощения и рассеяния</label>
+      <label class="opt"><input type="radio" name="q25" value="3"> г) Отношению коэффициентов поглощения и рассеяния</label>
+    </div>
+    <div class="question" id="q26">
+      <p class="qtext"><b>Вопрос 26.</b> Что представляет собой α-излучение?</p>
+      <label class="opt"><input type="radio" name="q26" value="0"> а) Поток ядер гелия</label>
+      <label class="opt"><input type="radio" name="q26" value="1"> б) Поток электронов</label>
+      <label class="opt"><input type="radio" name="q26" value="2"> в) Электромагнитное излучение высокой энергии</label>
+      <label class="opt"><input type="radio" name="q26" value="3"> г) Поток позитронов</label>
+    </div>
 
-<form id="quiz">
-<!-- 1 -->
-<section class="q">
-  <h3>1. Что характеризует удельная теплоёмкость породы?</h3>
-  <ul>
-    <li><label><input type="radio" name="q1" value="а" data-correct> а) Количество тепла, необходимое для нагрева единицы массы породы на один градус</label></li>
-    <li><label><input type="radio" name="q1" value="б"> б) Скорость распространения изотермической поверхности в породе</label></li>
-    <li><label><input type="radio" name="q1" value="в"> в) Количество тепла, проходящего через единицу площади в единицу времени</label></li>
-    <li><label><input type="radio" name="q1" value="г"> г) Способность породы накапливать тепловую энергию</label></li>
-  </ul>
-</section>
-<!-- 2 -->
-<section class="q">
-  <h3>2. Какие два типа теплопроводности бывают?</h3>
-  <ul>
-    <li><label><input type="radio" name="q2" value="а" data-correct> а) Электронная и фононная</label></li>
-    <li><label><input type="radio" name="q2" value="б"> б) Ионная и электронная</label></li>
-    <li><label><input type="radio" name="q2" value="в"> в) Фононная и ионная</label></li>
-    <li><label><input type="radio" name="q2" value="г"> г) Ионная и конвективная</label></li>
-  </ul>
-</section>
-<!-- 3 -->
-<section class="q">
-  <h3>3. Что характеризует температуропроводность породы?</h3>
-  <ul>
-    <li><label><input type="radio" name="q3" value="а"> а) Количество тепла, проходящего через единицу площади в единицу времени</label></li>
-    <li><label><input type="radio" name="q3" value="б" data-correct> б) Скорость распространения изотермической поверхности в породе</label></li>
-    <li><label><input type="radio" name="q3" value="в"> в) Степень линейного расширения породы</label></li>
-  </ul>
-</section>
-<!-- 4 -->
-<section class="q">
-  <h3>4. Для каких сред характерна электронная теплопроводность?</h3>
-  <ul>
-    <li><label><input type="radio" name="q4" value="а"> а) Диэлектриков и металлов</label></li>
-    <li><label><input type="radio" name="q4" value="б" data-correct> б) Металлов и полупроводников</label></li>
-    <li><label><input type="radio" name="q4" value="в"> в) Полупроводников и газов</label></li>
-    <li><label><input type="radio" name="q4" value="г"> г) Газов и диэлектриков</label></li>
-  </ul>
-</section>
-<!-- 5 -->
-<section class="q">
-  <h3>5. Что такое теплопередача в гп?</h3>
-  <ul>
-    <li><label><input type="radio" name="q5" value="а" data-correct> а) Процесс, когда тепло проходит через какую-то граничную поверхность из одной гп в другую, имеющую отличные от первой тепловые свойства.</label></li>
-    <li><label><input type="radio" name="q5" value="б"> б) Процесс генерации тепла за счёт радиоактивного распада элементов непосредственно в породе</label></li>
-    <li><label><input type="radio" name="q5" value="в"> в) это способность породы отражать тепловое излучение</label></li>
-  </ul>
-</section>
-<!-- 6 -->
-<section class="q">
-  <h3>6. От чего зависит теплоёмкость породы?</h3>
-  <ul>
-    <li><label><input type="radio" name="q6" value="а"> а) От того, находится ли порода в аморфном или кристаллическом состоянии</label></li>
-    <li><label><input type="radio" name="q6" value="б"> б) От зернистости породы</label></li>
-    <li><label><input type="radio" name="q6" value="в"> в) От слоистости породы</label></li>
-    <li><label><input type="radio" name="q6" value="г" data-correct> г) От пористости породы</label></li>
-  </ul>
-</section>
-<!-- 7 -->
-<section class="q">
-  <h3>7. Как коэффициент линейного теплового расширения зависит от энергии кристаллической решётки?</h3>
-  <ul>
-    <li><label><input type="radio" name="q7" value="а"> а) Увеличивается с ростом энергии кристаллической решётки</label></li>
-    <li><label><input type="radio" name="q7" value="б" data-correct> б) Уменьшается с увеличением энергии кристаллической решётки</label></li>
-    <li><label><input type="radio" name="q7" value="в"> в) Не зависит от энергии кристаллической решётки</label></li>
-    <li><label><input type="radio" name="q7" value="г"> г) Зависит нелинейно</label></li>
-  </ul>
-</section>
-<!-- 8 -->
-<section class="q">
-  <h3>8. Какие разновидности рыхлых пород выделяют?</h3>
-  <ul>
-    <li><label><input type="radio" name="q8" value="а" data-correct> а) Ячеистые и зернистые</label></li>
-    <li><label><input type="radio" name="q8" value="б"> б) Зернистые и слоистые</label></li>
-    <li><label><input type="radio" name="q8" value="в"> в) Слоистые и пористые</label></li>
-    <li><label><input type="radio" name="q8" value="г"> г) Пористые и ячеистые</label></li>
-  </ul>
-</section>
-<!-- 9 -->
-<section class="q">
-  <h3>9. Что такое поляризация горных пород?</h3>
-  <ul>
-    <li><label><input type="radio" name="q9" value="а" data-correct> а) Явление, при котором в породе под действием внешнего электрического поля происходит смещение связанных зарядов</label></li>
-    <li><label><input type="radio" name="q9" value="б"> б) Способность породы проводить электрический ток за счёт движения свободных электронов</label></li>
-    <li><label><input type="radio" name="q9" value="в"> в) Перенос зарядов из одной точки проводника в другую</label></li>
-    <li><label><input type="radio" name="q9" value="г"> г) Самопроизвольное возникновение постоянного электрического тока в породе без внешнего источника</label></li>
-  </ul>
-</section>
-<!-- 10 -->
-<section class="q">
-  <h3>10. Как осуществляется теплопроводность при ячеистом строении рыхлых пород?</h3>
-  <ul>
-    <li><label><input type="radio" name="q10" value="а"> а) Через контакты между частицами</label></li>
-    <li><label><input type="radio" name="q10" value="б" data-correct> б) Через стенки ячеек</label></li>
-    <li><label><input type="radio" name="q10" value="в"> в) Через поры, заполненные воздухом</label></li>
-    <li><label><input type="radio" name="q10" value="г"> г) Через электронный обмен</label></li>
-  </ul>
-</section>
-<!-- 11 -->
-<section class="q">
-  <h3>11. Какие виды поляризации бывают?</h3>
-  <ul>
-    <li><label><input type="radio" name="q11" value="а" data-correct> а) Электронная, ионная, дипольная, макроструктурная, электрохимическая</label></li>
-    <li><label><input type="radio" name="q11" value="б"> б) Магнитная, радиоактивная, тепловая</label></li>
-    <li><label><input type="radio" name="q11" value="в"> в) Ориентационная, объемная, химическая, электрическая</label></li>
-    <li><label><input type="radio" name="q11" value="г"> г) Окислительная, ковалентная, индукционная</label></li>
-  </ul>
-</section>
-<!-- 12 -->
-<section class="q">
-  <h3>12. Что такое электрострикция?</h3>
-  <ul>
-    <li><label><input type="radio" name="q12" value="а"> а) Поляризация, возникающая в результате смещения электронных орбит</label></li>
-    <li><label><input type="radio" name="q12" value="б" data-correct> б) Свойство всех диэлектриков, приводящее к изменению их размеров и формы при приложении электрического поля</label></li>
-    <li><label><input type="radio" name="q12" value="в"> в) Ориентация диполей по внешнему полю</label></li>
-    <li><label><input type="radio" name="q12" value="г"> г) Явление постепенного роста намагниченности гп во времени</label></li>
-  </ul>
-</section>
-<!-- 13 -->
-<section class="q">
-  <h3>13. С чем связано намагничивание породы?</h3>
-  <ul>
-    <li><label><input type="radio" name="q13" value="а" data-correct> а) С изменением индукции магнитного поля при внесении в него породы</label></li>
-    <li><label><input type="radio" name="q13" value="б"> б) С изменением электропроводности породы</label></li>
-    <li><label><input type="radio" name="q13" value="в"> в) С изменением поляризации породы</label></li>
-  </ul>
-</section>
-<!-- 14 -->
-<section class="q">
-  <h3>14. Какие породы называются парамагнитными?</h3>
-  <ul>
-    <li><label><input type="radio" name="q14" value="а" data-correct> а) Породы, атомы которых при отсутствии внешнего поля обладают магнитными моментами</label></li>
-    <li><label><input type="radio" name="q14" value="б"> б) Породы, у которых магнитные моменты всех электронов атома компенсируют друг друга</label></li>
-    <li><label><input type="radio" name="q14" value="в"> в) Породы, у которых целые объёмы (домены) обладают магнитными моментами при отсутствии внешнего поля</label></li>
-    <li><label><input type="radio" name="q14" value="г"> г) Породы, которые не намагничены при отсутствии внешнего поля</label></li>
-  </ul>
-</section>
-<!-- 15 -->
-<section class="q">
-  <h3>15. Что характеризует коэрцитивная сила?</h3>
-  <ul>
-    <li><label><input type="radio" name="q15" value="а"> а) Скорость изменения намагниченности во времени</label></li>
-    <li><label><input type="radio" name="q15" value="б"> б) Напряжённость поля, при которой происходит полное намагничивание</label></li>
-    <li><label><input type="radio" name="q15" value="в"> в) Способность породы сохранять намагниченность</label></li>
-    <li><label><input type="radio" name="q15" value="г" data-correct> г) Напряжённость поля, при которой происходит полное размагничивание</label></li>
-  </ul>
-</section>
-<!-- 16 -->
-<section class="q">
-  <h3>16. Что называется электропроводностью?</h3>
-  <ul>
-    <li><label><input type="radio" name="q16" value="а" data-correct> а) Перенос зарядов из одной точки проводника в другую, осуществляемый электронами и ионами</label></li>
-    <li><label><input type="radio" name="q16" value="б"> б) Смещение связанных зарядов под действием внешнего электрического поля</label></li>
-    <li><label><input type="radio" name="q16" value="в"> в) Изменение размеров диэлектрика при приложении электрического поля</label></li>
-    <li><label><input type="radio" name="q16" value="г"> г) Явление постепенного снижения напряженности породы</label></li>
-  </ul>
-</section>
-<!-- 17 -->
-<section class="q">
-  <h3>17. Какими видами проводимости не может осуществляться прохождение электрического тока через горные породы?</h3>
-  <ul>
-    <li><label><input type="radio" name="q17" value="а"> а) Ионная проводимость (с переносом вещества)</label></li>
-    <li><label><input type="radio" name="q17" value="б"> б) Электронная проводимость (без переноса вещества)</label></li>
-    <li><label><input type="radio" name="q17" value="в"> в) Дырочная проводимость (без переноса вещества)</label></li>
-    <li><label><input type="radio" name="q17" value="г" data-correct> г) Фононная проводимость (без переноса вещества)</label></li>
-  </ul>
-</section>
-<!-- 18 -->
-<section class="q">
-  <h3>18. Какие виды естественных электрических полей в массивах пород бывают?</h3>
-  <ul>
-    <li><label><input type="radio" name="q18" value="а" data-correct> а) Теллурические, локальные</label></li>
-    <li><label><input type="radio" name="q18" value="б"> б) Региональные, индукционные</label></li>
-    <li><label><input type="radio" name="q18" value="в"> в) Активные, термоэлектрические</label></li>
-  </ul>
-</section>
-<!-- 19 -->
-<section class="q">
-  <h3>19. Что является причиной теллурических полей?</h3>
-  <ul>
-    <li><label><input type="radio" name="q19" value="а" data-correct> а) Изменения электрического состояния ионосферы под воздействием солнечного излучения и неравномерная ионизация ионосферы</label></li>
-    <li><label><input type="radio" name="q19" value="б"> б) Равномерная ионизация ионосферы</label></li>
-    <li><label><input type="radio" name="q19" value="в"> в) Окислительно-восстановительные реакции в породах</label></li>
-    <li><label><input type="radio" name="q19" value="г"> г) Намагничивание пород</label></li>
-  </ul>
-</section>
-<!-- 20 -->
-<section class="q">
-  <h3>20. Какие вариации геомагнитного поля существуют?</h3>
-  <ul>
-    <li><label><input type="radio" name="q20" value="а" data-correct> а) Суточные, годовые и вековые</label></li>
-    <li><label><input type="radio" name="q20" value="б"> б) Годовые, вековые и тысячелетние</label></li>
-    <li><label><input type="radio" name="q20" value="в"> в) Часовые, суточные и ежемесячные</label></li>
-  </ul>
-</section>
-<!-- 21 -->
-<section class="q">
-  <h3>21. К чему приводят вариации геомагнитного поля?</h3>
-  <ul>
-    <li><label><input type="radio" name="q21" value="а"> а) К изменению величины остаточной намагниченности пород</label></li>
-    <li><label><input type="radio" name="q21" value="б"> б) К изменению величины индуктивной намагниченности пород</label></li>
-    <li><label><input type="radio" name="q21" value="в"> в) К изменению направления остаточной намагниченности пород</label></li>
-    <li><label><input type="radio" name="q21" value="г"> г) К изменению магнитных свойств пород</label></li>
-    <li><label><input type="radio" name="q21" value="д" data-correct> д) все перечисленные</label></li>
-  </ul>
-</section>
-<!-- 22 -->
-<section class="q">
-  <h3>22. Чем оценивается величина радиоактивности горных пород?</h3>
-  <ul>
-    <li><label><input type="radio" name="q22" value="а" data-correct> а) Удельной радиоактивностью</label></li>
-    <li><label><input type="radio" name="q22" value="б"> б) Удельным γ-излучением</label></li>
-    <li><label><input type="radio" name="q22" value="в"> в) Сечением рассеяния и захвата</label></li>
-    <li><label><input type="radio" name="q22" value="г"> г) Относительным α-излучением</label></li>
-  </ul>
-</section>
-<!-- 23 -->
-<section class="q">
-  <h3>23. Что происходит при поглощении γ-кванта (фотоэлектрический эффект)?</h3>
-  <ul>
-    <li><label><input type="radio" name="q23" value="а" data-correct> а) γ-квант вырывает электрон из электронной оболочки атома и передаёт электрону всю свою энергию</label></li>
-    <li><label><input type="radio" name="q23" value="б"> б) γ-квант не передаёт электрону всю свою энергию</label></li>
-    <li><label><input type="radio" name="q23" value="в"> в) γ-квант передаёт электрону только часть своей энергии</label></li>
-    <li><label><input type="radio" name="q23" value="г"> г) Меняется направление движения кванта</label></li>
-  </ul>
-</section>
-<!-- 24 -->
-<section class="q">
-  <h3>24. Что представляет собой рассеяние γ-лучей (Комптон-эффект)?</h3>
-  <ul>
-    <li><label><input type="radio" name="q24" value="а" data-correct> а) Передача γ-квантом электрону атома только части своей энергии, уменьшение энергии кванта, изменение направления движения кванта</label></li>
-    <li><label><input type="radio" name="q24" value="б"> б) Изменение направления движения электрона</label></li>
-    <li><label><input type="radio" name="q24" value="в"> в) Увеличение энергии кванта</label></li>
-    <li><label><input type="radio" name="q24" value="г"> г) Направления движения кванта остается без изменения</label></li>
-  </ul>
-</section>
-<!-- 25 -->
-<section class="q">
-  <h3>25. Чему равен полный коэффициент поглощения γ-лучей?</h3>
-  <ul>
-    <li><label><input type="radio" name="q25" value="а" data-correct> а) Сумме коэффициентов собственно поглощения и рассеяния</label></li>
-    <li><label><input type="radio" name="q25" value="б"> б) Разности коэффициентов поглощения и рассеяния</label></li>
-    <li><label><input type="radio" name="q25" value="в"> в) Произведению коэффициентов поглощения и рассеяния</label></li>
-    <li><label><input type="radio" name="q25" value="г"> г) Отношению коэффициентов поглощения и рассеяния</label></li>
-  </ul>
-</section>
-<!-- 26 -->
-<section class="q">
-  <h3>26. Что представляет собой α-излучение?</h3>
-  <ul>
-    <li><label><input type="radio" name="q26" value="а" data-correct> а) Поток ядер гелия</label></li>
-    <li><label><input type="radio" name="q26" value="б"> б) Поток электронов</label></li>
-    <li><label><input type="radio" name="q26" value="в"> в) Электромагнитное излучение высокой энергии</label></li>
-    <li><label><input type="radio" name="q26" value="г"> г) Поток позитронов</label></li>
-  </ul>
-</section>
-<p><button type="button" id="checkBtn" onclick="check()">Завершить тест</button> <span class="fio-msg" id="fioMsg"></span></p>
-</form>
+  <div class="finish-block">
+    <button id="finishBtn" onclick="finishTest()">Завершить тест</button>
+    <div class="fio-error" id="fioError">Заполните поле «ФИО респондента»!</div>
+  </div>
 
+  <div class="result-block" id="resultBlock">
+    <h3>Результат теста</h3>
+    <p>ФИО респондента: <b id="rFio"></b></p>
+    <p>Верных ответов: <b id="rCorrect"></b>; неверных: <b id="rWrong"></b></p>
+    <p>Доля верных ответов: <b id="rPct"></b></p>
+    <p class="grade">Оценка: <span id="rGrade"></span></p>
+  </div>
 
-<section id="gate">
-  <h3>Доступ к результатам — только преподаватель</h3>
-  <input type="password" id="passInput" placeholder="Пароль преподавателя">
-  <button type="button" onclick="unlock()">Показать результаты</button>
-  <span class="msg" id="gateMsg"></span>
-</section>
+  <div class="teacher-block">
+    <h3>Для преподавателя</h3>
+    <p>Введите пароль, чтобы увидеть детальные ответы по вопросам:</p>
+    <input type="password" id="pw" placeholder="Пароль">
+    <button onclick="showDetails()">Показать</button>
+    <div class="pw-error" id="pwError">Неверный пароль!</div>
+    <div id="detailsWrap"></div>
+  </div>
 
-<section id="result" class="locked">
-  <h2>Результат</h2>
-  <p class="stat" id="nameLine"></p>
-  <p class="stat" id="scoreLine"></p>
-  <p class="stat" id="percentLine"></p>
-  <p class="grade" id="gradeLine"></p>
-  <div id="details" class="teacher"></div>
-</section>
-
+</div>
 <script>
-
-  const TEACHER_PASS = 'argo';
-  const TOTAL_SECONDS = 15 * 60;
-  let unlocked = false;
-  let finished = false;
-  let secondsLeft = TOTAL_SECONDS;
-  let timerId = null;
-
-  function unlock() {
-    const inp = document.getElementById('passInput');
-    const msg = document.getElementById('gateMsg');
-    if (inp.value === TEACHER_PASS) {
-      unlocked = true;
-      msg.textContent = '';
-      document.getElementById('gate').style.display = 'none';
-      if (finished) document.body.classList.add('teacher-visible');
-    } else {
-      msg.textContent = 'Неверный пароль';
-      inp.value = '';
-      inp.focus();
-    }
+var QUESTIONS = [
+  {
+    "text": "Что характеризует удельная теплоёмкость породы?",
+    "options": [
+      "Количество тепла, необходимое для нагрева единицы массы породы на один градус",
+      "Скорость распространения изотермической поверхности в породе",
+      "Количество тепла, проходящего через единицу площади в единицу времени",
+      "Способность породы накапливать тепловую энергию"
+    ],
+    "correct": 0
+  },
+  {
+    "text": "Какие два типа теплопроводности бывают?",
+    "options": [
+      "Электронная и фононная",
+      "Ионная и электронная",
+      "Фононная и ионная",
+      "Ионная и конвективная"
+    ],
+    "correct": 0
+  },
+  {
+    "text": "Что характеризует температуропроводность породы?",
+    "options": [
+      "Количество тепла, проходящего через единицу площади в единицу времени",
+      "Скорость распространения изотермической поверхности в породе",
+      "Степень линейного расширения породы"
+    ],
+    "correct": 1
+  },
+  {
+    "text": "Для каких сред характерна электронная теплопроводность?",
+    "options": [
+      "Диэлектриков и металлов",
+      "Металлов и полупроводников",
+      "Полупроводников и газов",
+      "Газов и диэлектриков"
+    ],
+    "correct": 1
+  },
+  {
+    "text": "Что такое теплопередача в гп?",
+    "options": [
+      "Процесс, когда тепло проходит через какую-то граничную поверхность из одной гп в другую, имеющую отличные от первой тепловые свойства",
+      "Процесс генерации тепла за счёт радиоактивного распада элементов непосредственно в породе",
+      "Это способность породы отражать тепловое излучение"
+    ],
+    "correct": 0
+  },
+  {
+    "text": "От чего зависит теплоёмкость породы?",
+    "options": [
+      "От того, находится ли порода в аморфном или кристаллическом состоянии",
+      "От зернистости породы",
+      "От слоистости породы",
+      "От пористости породы"
+    ],
+    "correct": 3
+  },
+  {
+    "text": "Как коэффициент линейного теплового расширения зависит от энергии кристаллической решётки?",
+    "options": [
+      "Увеличивается с ростом энергии кристаллической решётки",
+      "Уменьшается с увеличением энергии кристаллической решётки",
+      "Не зависит от энергии кристаллической решётки",
+      "Зависит нелинейно"
+    ],
+    "correct": 1
+  },
+  {
+    "text": "Какие разновидности рыхлых пород выделяют?",
+    "options": [
+      "Ячеистые и зернистые",
+      "Зернистые и слоистые",
+      "Слоистые и пористые",
+      "Пористые и ячеистые"
+    ],
+    "correct": 0
+  },
+  {
+    "text": "Что такое поляризация горных пород?",
+    "options": [
+      "Явление, при котором в породе под действием внешнего электрического поля происходит смещение связанных зарядов",
+      "Способность породы проводить электрический ток за счёт движения свободных электронов",
+      "Перенос зарядов из одной точки проводника в другую",
+      "Самопроизвольное возникновение постоянного электрического тока в породе без внешнего источника"
+    ],
+    "correct": 0
+  },
+  {
+    "text": "Как осуществляется теплопроводность при ячеистом строении рыхлых пород?",
+    "options": [
+      "Через контакты между частицами",
+      "Через стенки ячеек",
+      "Через поры, заполненные воздухом",
+      "Через электронный обмен"
+    ],
+    "correct": 1
+  },
+  {
+    "text": "Какие виды поляризации бывают?",
+    "options": [
+      "Электронная, ионная, дипольная, макроструктурная, электрохимическая",
+      "Магнитная, радиоактивная, тепловая",
+      "Ориентационная, объемная, химическая, электрическая",
+      "Окислительная, ковалентная, индукционная"
+    ],
+    "correct": 0
+  },
+  {
+    "text": "Что такое электрострикция?",
+    "options": [
+      "Поляризация, возникающая в результате смещения электронных орбит",
+      "Свойство всех диэлектриков, приводящее к изменению их размеров и формы при приложении электрического поля",
+      "Ориентация диполей по внешнему полю",
+      "Явление постепенного роста намагниченности гп во времени"
+    ],
+    "correct": 1
+  },
+  {
+    "text": "С чем связано намагничивание породы?",
+    "options": [
+      "С изменением индукции магнитного поля при внесении в него породы",
+      "С изменением электропроводности породы",
+      "С изменением поляризации породы"
+    ],
+    "correct": 0
+  },
+  {
+    "text": "Какие породы называются парамагнитными?",
+    "options": [
+      "Породы, атомы которых при отсутствии внешнего поля обладают магнитными моментами",
+      "Породы, у которых магнитные моменты всех электронов атома компенсируют друг друга",
+      "Породы, у которых целые объёмы (домены) обладают магнитными моментами при отсутствии внешнего поля",
+      "Породы, которые не намагничены при отсутствии внешнего поля"
+    ],
+    "correct": 0
+  },
+  {
+    "text": "Что характеризует коэрцитивная сила?",
+    "options": [
+      "Скорость изменения намагниченности во времени",
+      "Напряжённость поля, при которой происходит полное намагничивание",
+      "Способность породы сохранять намагниченность",
+      "Напряжённость поля, при которой происходит полное размагничивание"
+    ],
+    "correct": 3
+  },
+  {
+    "text": "Что называется электропроводностью?",
+    "options": [
+      "Перенос зарядов из одной точки проводника в другую, осуществляемый электронами и ионами",
+      "Смещение связанных зарядов под действием внешнего электрического поля",
+      "Изменение размеров диэлектрика при приложении электрического поля",
+      "Явление постепенного снижения напряженности породы"
+    ],
+    "correct": 0
+  },
+  {
+    "text": "Какими видами проводимости не может осуществляться прохождение электрического тока через горные породы?",
+    "options": [
+      "Ионная проводимость (с переносом вещества)",
+      "Электронная проводимость (без переноса вещества)",
+      "Дырочная проводимость (без переноса вещества)",
+      "Фононная проводимость (без переноса вещества)"
+    ],
+    "correct": 3
+  },
+  {
+    "text": "Какие виды естественных электрических полей в массивах пород бывают?",
+    "options": [
+      "Теллурические, локальные",
+      "Региональные, индукционные",
+      "Активные, термоэлектрические"
+    ],
+    "correct": 0
+  },
+  {
+    "text": "Что является причиной теллурических полей?",
+    "options": [
+      "Изменения электрического состояния ионосферы под воздействием солнечного излучения и неравномерная ионизация ионосферы",
+      "Равномерная ионизация ионосферы",
+      "Окислительно-восстановительные реакции в породах",
+      "Намагничивание пород"
+    ],
+    "correct": 0
+  },
+  {
+    "text": "Какие вариации геомагнитного поля существуют?",
+    "options": [
+      "Суточные, годовые и вековые",
+      "Годовые, вековые и тысячелетние",
+      "Часовые, суточные и ежемесячные"
+    ],
+    "correct": 0
+  },
+  {
+    "text": "К чему приводят вариации геомагнитного поля?",
+    "options": [
+      "К изменению величины остаточной намагниченности пород",
+      "К изменению величины индуктивной намагниченности пород",
+      "К изменению направления остаточной намагниченности пород",
+      "К изменению магнитных свойств пород",
+      "все перечисленные"
+    ],
+    "correct": 4
+  },
+  {
+    "text": "Чем оценивается величина радиоактивности горных пород?",
+    "options": [
+      "Удельной радиоактивностью",
+      "Удельным γ-излучением",
+      "Сечением рассеяния и захвата",
+      "Относительным α-излучением"
+    ],
+    "correct": 0
+  },
+  {
+    "text": "Что происходит при поглощении γ-кванта (фотоэлектрический эффект)?",
+    "options": [
+      "γ-квант вырывает электрон из электронной оболочки атома и передаёт электрону всю свою энергию",
+      "γ-квант не передаёт электрону всю свою энергию",
+      "γ-квант передаёт электрону только часть своей энергии",
+      "Меняется направление движения кванта"
+    ],
+    "correct": 0
+  },
+  {
+    "text": "Что представляет собой рассеяние γ-лучей (Комптон-эффект)?",
+    "options": [
+      "Передача γ-квантом электрону атома только части своей энергии, уменьшение энергии кванта, изменение направления движения кванта",
+      "Изменение направления движения электрона",
+      "Увеличение энергии кванта",
+      "Направление движения кванта остаётся без изменения"
+    ],
+    "correct": 0
+  },
+  {
+    "text": "Чему равен полный коэффициент поглощения γ-лучей?",
+    "options": [
+      "Сумме коэффициентов собственно поглощения и рассеяния",
+      "Разности коэффициентов поглощения и рассеяния",
+      "Произведению коэффициентов поглощения и рассеяния",
+      "Отношению коэффициентов поглощения и рассеяния"
+    ],
+    "correct": 0
+  },
+  {
+    "text": "Что представляет собой α-излучение?",
+    "options": [
+      "Поток ядер гелия",
+      "Поток электронов",
+      "Электромагнитное излучение высокой энергии",
+      "Поток позитронов"
+    ],
+    "correct": 0
   }
+];
+var TIME_LIMIT = 20 * 60;
+var timeLeft = TIME_LIMIT;
+var finished = false;
+var timerId = setInterval(tick, 1000);
 
-  function fmtTime(s) {
-    const m = Math.floor(s / 60), r = s % 60;
-    return (m < 10 ? '0' : '') + m + ':' + (r < 10 ? '0' : '') + r;
+function tick() {
+  timeLeft--;
+  var m = Math.floor(timeLeft / 60), s = timeLeft % 60;
+  var bar = document.getElementById('timerBar');
+  bar.textContent = 'Осталось времени: ' + m + ':' + (s < 10 ? '0' : '') + s;
+  if (timeLeft <= 60) bar.classList.add('low');
+  if (timeLeft <= 0) { clearInterval(timerId); finishTest(true); }
+}
+
+function answers() {
+  var res = [];
+  for (var i = 0; i < QUESTIONS.length; i++) {
+    var chosen = -1;
+    var radios = document.getElementsByName('q' + (i + 1));
+    for (var j = 0; j < radios.length; j++) if (radios[j].checked) chosen = parseInt(radios[j].value);
+    res.push(chosen);
   }
+  return res;
+}
 
-  function startTimer() {
-    document.getElementById('timer').textContent = fmtTime(secondsLeft);
-    timerId = setInterval(() => {
-      secondsLeft--;
-      document.getElementById('timer').textContent = fmtTime(Math.max(secondsLeft, 0));
-      document.getElementById('timer').classList.toggle('time-low', secondsLeft <= 60);
-      if (secondsLeft <= 0) {
-        clearInterval(timerId);
-        finish(true);
-      }
-    }, 1000);
+function gradeFor(pct) {
+  if (pct >= 81) return 'Отлично';
+  if (pct >= 71) return 'Хорошо';
+  if (pct >= 60) return 'Удовлетворительно';
+  return 'Неудовлетворительно';
+}
+
+function finishTest(byTime) {
+  if (finished) return;
+  var fio = document.getElementById('fio').value.trim();
+  if (!fio) {
+    document.getElementById('fioError').style.display = 'block';
+    if (!byTime) return;
   }
+  finished = true;
+  clearInterval(timerId);
+  var bar = document.getElementById('timerBar');
+  var m = Math.floor(Math.max(timeLeft,0) / 60), s = Math.max(timeLeft,0) % 60;
+  bar.textContent = 'Время истекло' + (byTime ? ' — тест завершён автоматически' : ' — тест завершён') + ' (' + m + ':' + (s < 10 ? '0' : '') + s + ')';
 
-  function stopTimer() {
-    if (timerId) { clearInterval(timerId); timerId = null; }
-    document.getElementById('timer').textContent = fmtTime(Math.max(secondsLeft, 0));
+  var ans = answers();
+  var correct = 0;
+  for (var i = 0; i < QUESTIONS.length; i++) if (ans[i] === QUESTIONS[i].correct) correct++;
+  var total = QUESTIONS.length;
+  var wrong = total - correct;
+  var pct = Math.round(correct / total * 100);
+  var grade = gradeFor(pct);
+
+  document.getElementById('fioError').style.display = 'none';
+  document.getElementById('rFio').textContent = fio || '—';
+  document.getElementById('rCorrect').textContent = correct;
+  document.getElementById('rWrong').textContent = wrong;
+  document.getElementById('rPct').textContent = pct + '%';
+  document.getElementById('rGrade').textContent = grade;
+  document.getElementById('resultBlock').style.display = 'block';
+  document.getElementById('finishBtn').disabled = true;
+  document.getElementById('resultBlock').scrollIntoView({behavior:'smooth'});
+}
+
+function showDetails() {
+  var pw = document.getElementById('pw').value;
+  if (pw !== 'argo') { document.getElementById('pwError').style.display = 'block'; return; }
+  document.getElementById('pwError').style.display = 'none';
+  var ans = answers();
+  var html = '<table class="details"><tr><th>№</th><th>Ваш ответ</th><th>Правильный ответ</th><th>Верно?</th></tr>';
+  var letters = 'абвгд';
+  for (var i = 0; i < QUESTIONS.length; i++) {
+    var q = QUESTIONS[i];
+    var given = ans[i] >= 0 ? letters[ans[i]] + ') ' + q.options[ans[i]] : '—';
+    var right = letters[q.correct] + ') ' + q.options[q.correct];
+    var ok = ans[i] === q.correct;
+    html += '<tr><td>' + (i + 1) + '</td><td>' + given + '</td><td>' + right +
+            '</td><td class="' + (ok ? 'ok">да' : 'bad">нет') + '</td></tr>';
   }
-
-  function check() { finish(false); }
-
-  function finish(auto) {
-    if (finished) return;
-    const nameInput = document.getElementById('fullName');
-    const name = nameInput.value.trim();
-    const msg = document.getElementById('fioMsg');
-    if (!auto && !name) {
-      msg.textContent = 'Заполните поле «ФИО респондента»!';
-      nameInput.focus();
-      return;
-    }
-    finished = true;
-    stopTimer();
-    document.getElementById('checkBtn').disabled = true;
-    document.getElementById('nameLine').textContent = name ? 'Респондент: ' + name : 'Респондент не указан';
-
-    const form = document.getElementById('quiz');
-    let correct = 0, wrong = 0, total = 0;
-    const lines = [];
-    const qSections = form.querySelectorAll('.q');
-    qSections.forEach(sec => {
-      const qNum = sec.querySelector('h3').textContent.match(/^\d+/);
-      const radios = sec.querySelectorAll('input[type=radio]');
-      let selected = null, right = null;
-      radios.forEach(r => {
-        if (r.checked) selected = r.value;
-        if (r.hasAttribute('data-correct')) right = r.value;
-      });
-      total++;
-      let status = '';
-      if (selected === right) { correct++; status = '✓ верно'; }
-      else { wrong++; status = '✗ неверно (правильный: ' + (right || '—') + ')'; }
-      lines.push('Вопрос ' + (qNum ? qNum[0] : '?') + ': ' + status);
-    });
-
-    document.getElementById('scoreLine').textContent = 'Верных ответов: ' + correct + ', неверных: ' + wrong;
-    const pct = total ? Math.round(correct / total * 100) : 0;
-    document.getElementById('percentLine').textContent = 'Доля верных: ' + pct + '%';
-
-    let grade = '';
-    if (pct >= 81) grade = 'Отлично';
-    else if (pct >= 71) grade = 'Хорошо';
-    else if (pct >= 60) grade = 'Удовлетворительно';
-    else grade = 'Неудовлетворительно';
-    document.getElementById('gradeLine').textContent = 'Оценка: ' + grade;
-
-    document.getElementById('details').innerHTML =
-      '<h3>Ответы (видит только преподаватель)</h3><ul>' +
-      lines.map(l => '<li>' + l + '</li>').join('') + '</ul>';
-
-    document.getElementById('result').classList.remove('locked');
-    if (unlocked) document.body.classList.add('teacher-visible');
-  }
-
-  startTimer();
+  html += '</table>';
+  document.getElementById('detailsWrap').innerHTML = html;
+}
 </script>
 </body>
 </html>
