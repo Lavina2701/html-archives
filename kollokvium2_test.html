@@ -1,466 +1,626 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-<meta charset="UTF-8">
+<meta charset="utf-8">
 <title>Коллоквиум 2 — тест</title>
 <style>
-  body { font-family: Arial, sans-serif; max-width: 860px; margin: 2rem auto; padding: 0 1rem; color: #222; }
-  .q { margin-bottom: 1.4rem; }
-  .q h3 { margin: 0 0 .4rem; }
-  .q ul { list-style: none; padding: 0; margin: 0; }
-  .q li { margin: .25rem 0; }
-  .q label { cursor: pointer; }
-  #result { margin-top: 2rem; padding: 1rem; border: 1px solid #ccc; background: #fafafa; }
-  #result h2 { margin-top: 0; }
-  .ok { color: #1a7f37; font-weight: bold; }
-  .wrong { color: #b00020; font-weight: bold; }
-  .teacher { display: none; }
-  .teacher-visible .teacher { display: block; }
-  .stat { font-size: 1.1rem; margin: .6rem 0; }
-  .grade { font-size: 1.3rem; font-weight: bold; margin-top: .8rem; }
-
-  #result.locked { display: none; }
-  #gate { margin: 1rem 0; padding: 1rem; border: 1px solid #999; background: #f4f4f4; }
-  #gate input { padding: .4rem; width: 240px; }
-  #gate button { padding: .4rem .8rem; }
-  #gate .msg { color: #b00020; margin-left: .6rem; }
-
-
-  #timerBox { position: sticky; top: 0; z-index: 5; background: #fff; padding: .5rem 0; border-bottom: 2px solid #333; font-size: 1.4rem; font-weight: bold; }
-  #timer.time-low { color: #b00020; }
-  .fio-msg { color: #b00020; font-weight: bold; margin-left: .6rem; }
+  body { font-family: Georgia, 'Times New Roman', serif; background:#f4f1ec; margin:0; padding:0 0 60px; color:#222; }
+  .wrap { max-width: 860px; margin: 0 auto; padding: 0 16px; }
+  header { background:#2c3e50; color:#fff; padding:22px 16px; text-align:center; }
+  header h1 { margin:0; font-size:26px; font-weight:normal; letter-spacing:.5px; }
+  header p { margin:6px 0 0; opacity:.85; font-size:14px; }
+  .timer-bar { position: sticky; top: 0; z-index: 10; background:#fff8e6; border-bottom:2px solid #d4b106;
+    padding:10px 16px; text-align:center; font-size:18px; font-weight:bold; color:#6b5900; }
+  .timer-bar.low { background:#fdecea; border-bottom-color:#c0392b; color:#c0392b; }
+  .fio-block { background:#fff; border:1px solid #d8d2c5; border-radius:8px; padding:16px 20px; margin:20px 0; }
+  .fio-block label { font-weight:bold; }
+  .fio-block input[type=text] { width:100%; max-width:480px; padding:8px 10px; font-size:16px;
+    border:1px solid #b9b19e; border-radius:5px; margin-top:6px; font-family:inherit; box-sizing:border-box; }
+  .question { background:#fff; border:1px solid #d8d2c5; border-radius:8px; padding:14px 20px; margin:14px 0; }
+  .qtext { margin:0 0 10px; font-size:17px; }
+  .opt { display:block; padding:5px 0 5px 26px; text-indent:-26px; line-height:1.45; cursor:pointer; }
+  .opt input { margin-right:8px; vertical-align:middle; }
+  .finish-block { background:#fff; border:2px solid #2c3e50; border-radius:8px; padding:18px 20px; margin:24px 0; text-align:center; }
+  .finish-block button { background:#2c3e50; color:#fff; font-size:18px; padding:12px 34px; border:none;
+    border-radius:6px; cursor:pointer; font-family:inherit; }
+  .finish-block button:hover:not(:disabled) { background:#1a252f; }
+  .finish-block button:disabled { background:#9aa7b0; cursor:not-allowed; }
+  .fio-error { color:#c0392b; font-weight:bold; margin-top:10px; display:none; }
+  .result-block { background:#eef7ee; border:2px solid #2e7d32; border-radius:8px; padding:16px 22px; margin:20px 0; display:none; }
+  .result-block h3 { margin:0 0 10px; color:#2e7d32; }
+  .result-block p { margin:5px 0; font-size:17px; }
+  .result-block .grade { font-size:20px; font-weight:bold; margin-top:8px; }
+  .teacher-block { background:#f9f3ff; border:1px dashed #8e44ad; border-radius:8px; padding:16px 20px; margin:30px 0; }
+  .teacher-block h3 { margin:0 0 8px; color:#6c3483; }
+  .teacher-block input[type=password] { padding:7px 10px; border:1px solid #b39ddb; border-radius:5px; font-size:15px; }
+  .teacher-block button { padding:7px 16px; margin-left:8px; border:none; border-radius:5px; background:#8e44ad; color:#fff; cursor:pointer; font-family:inherit; }
+  .pw-error { color:#c0392b; margin-top:8px; display:none; }
+  table.details { border-collapse:collapse; width:100%; margin-top:14px; font-size:15px; }
+  table.details th, table.details td { border:1px solid #c4b7d8; padding:7px 10px; text-align:left; vertical-align:top; }
+  table.details th { background:#ede4f7; }
+  .ok { color:#2e7d32; font-weight:bold; }
+  .bad { color:#c0392b; font-weight:bold; }
 </style>
 </head>
 <body>
-<h1>Коллоквиум 2. Пористость, плотность и трещиноватость горных пород</h1>
+<header>
+  <h1>Коллоквиум 2 — тест</h1>
+  <p>Физика горных пород и процессов</p>
+</header>
+<div class="timer-bar" id="timerBar">Осталось времени: 20:00</div>
+<div class="wrap">
 
-<div id="timerBox">Осталось времени: <span id="timer">15:00</span></div>
+  <div class="fio-block">
+    <label for="fio">ФИО респондента:</label><br>
+    <input type="text" id="fio" placeholder="Введите фамилию, имя, группу">
+  </div>
 
-<section class="q">
-  <h3>ФИО респондента</h3>
-  <input type="text" id="fullName" placeholder="Фамилия Имя Отчество" style="width:100%;padding:.4rem;">
-</section>
+    <div class="question" id="q1">
+      <p class="qtext"><b>Вопрос 1.</b> Совокупность всех пустот в горных породах, заключенных между минеральными частицами или их агрегатами, носит название:</p>
+      <label class="opt"><input type="radio" name="q1" value="0"> а) трещиноватости</label>
+      <label class="opt"><input type="radio" name="q1" value="1"> б) пористости</label>
+      <label class="opt"><input type="radio" name="q1" value="2"> в) разрыхляемости</label>
+      <label class="opt"><input type="radio" name="q1" value="3"> г) плотности</label>
+    </div>
+    <div class="question" id="q2">
+      <p class="qtext"><b>Вопрос 2.</b> Отношение объема пор к объему минерального скелета породы называется:</p>
+      <label class="opt"><input type="radio" name="q2" value="0"> а) общей пористостью</label>
+      <label class="opt"><input type="radio" name="q2" value="1"> б) открытой пористостью</label>
+      <label class="opt"><input type="radio" name="q2" value="2"> в) коэффициентом пористости</label>
+      <label class="opt"><input type="radio" name="q2" value="3"> г) закрытой пористостью</label>
+    </div>
+    <div class="question" id="q3">
+      <p class="qtext"><b>Вопрос 3.</b> Поры диаметром пустот менее 0,2 мкм называются:</p>
+      <label class="opt"><input type="radio" name="q3" value="0"> а) субкапиллярными</label>
+      <label class="opt"><input type="radio" name="q3" value="1"> б) капиллярными</label>
+      <label class="opt"><input type="radio" name="q3" value="2"> в) сверхкапиллярными</label>
+      <label class="opt"><input type="radio" name="q3" value="3"> г) трещинами</label>
+    </div>
+    <div class="question" id="q4">
+      <p class="qtext"><b>Вопрос 4.</b> Поры диаметром от 0,2 до 100 мкм называются:</p>
+      <label class="opt"><input type="radio" name="q4" value="0"> а) субкапиллярными</label>
+      <label class="opt"><input type="radio" name="q4" value="1"> б) капиллярными</label>
+      <label class="opt"><input type="radio" name="q4" value="2"> в) сверхкапиллярными</label>
+      <label class="opt"><input type="radio" name="q4" value="3"> г) кавернами</label>
+    </div>
+    <div class="question" id="q5">
+      <p class="qtext"><b>Вопрос 5.</b> Поры диаметром более 100 мкм называются:</p>
+      <label class="opt"><input type="radio" name="q5" value="0"> а) субкапиллярными</label>
+      <label class="opt"><input type="radio" name="q5" value="1"> б) капиллярными</label>
+      <label class="opt"><input type="radio" name="q5" value="2"> в) сверхкапиллярными</label>
+      <label class="opt"><input type="radio" name="q5" value="3"> г) трещинами</label>
+    </div>
+    <div class="question" id="q6">
+      <p class="qtext"><b>Вопрос 6.</b> Пористость, при которой возможно течение в породе жидкостей и газов под действием обычных в природе градиентов, называется:</p>
+      <label class="opt"><input type="radio" name="q6" value="0"> а) закрытой пористостью</label>
+      <label class="opt"><input type="radio" name="q6" value="1"> б) открытой (эффективной) пористостью</label>
+      <label class="opt"><input type="radio" name="q6" value="2"> в) общей пористостью</label>
+      <label class="opt"><input type="radio" name="q6" value="3"> г) коэффициентом пористости</label>
+    </div>
+    <div class="question" id="q7">
+      <p class="qtext"><b>Вопрос 7.</b> Пористость горных пород изменяется в значительных пределах: есть породы, практически непористые, и есть такие, в которых пористость достигает:</p>
+      <label class="opt"><input type="radio" name="q7" value="0"> а) 50%</label>
+      <label class="opt"><input type="radio" name="q7" value="1"> б) 70%</label>
+      <label class="opt"><input type="radio" name="q7" value="2"> в) 90%</label>
+      <label class="opt"><input type="radio" name="q7" value="3"> г) 100%</label>
+    </div>
+    <div class="question" id="q8">
+      <p class="qtext"><b>Вопрос 8.</b> Высокой пористостью обладают:</p>
+      <label class="opt"><input type="radio" name="q8" value="0"> а) магматические породы</label>
+      <label class="opt"><input type="radio" name="q8" value="1"> б) осадочные породы</label>
+      <label class="opt"><input type="radio" name="q8" value="2"> в) метаморфические породы</label>
+      <label class="opt"><input type="radio" name="q8" value="3"> г) руды</label>
+    </div>
+    <div class="question" id="q9">
+      <p class="qtext"><b>Вопрос 9.</b> Пористость магматических пород обычно незначительна. Исключение составляют изверженные разности пород, такие как:</p>
+      <label class="opt"><input type="radio" name="q9" value="0"> а) гранит и базальт</label>
+      <label class="opt"><input type="radio" name="q9" value="1"> б) туфолавы, пемза, трахит</label>
+      <label class="opt"><input type="radio" name="q9" value="2"> в) гипс</label>
+      <label class="opt"><input type="radio" name="q9" value="3"> г) гематит и магнетит</label>
+    </div>
+    <div class="question" id="q10">
+      <p class="qtext"><b>Вопрос 10.</b> Если породы сложены частицами одинакового размера, то наименьшей пористостью обладают породы:</p>
+      <label class="opt"><input type="radio" name="q10" value="0"> а) с угловатыми плоскими зернами</label>
+      <label class="opt"><input type="radio" name="q10" value="1"> б) с окатанными зернами</label>
+      <label class="opt"><input type="radio" name="q10" value="2"> в) с неравномерными зернами</label>
+      <label class="opt"><input type="radio" name="q10" value="3"> г) с сцементированными зернами</label>
+    </div>
+    <div class="question" id="q11">
+      <p class="qtext"><b>Вопрос 11.</b> Масса единицы объема твердой фазы (минерального скелета) минерала или породы называется её:</p>
+      <label class="opt"><input type="radio" name="q11" value="0"> а) объемной массой</label>
+      <label class="opt"><input type="radio" name="q11" value="1"> б) плотностью</label>
+      <label class="opt"><input type="radio" name="q11" value="2"> в) удельным весом</label>
+      <label class="opt"><input type="radio" name="q11" value="3"> г) насыпным весом</label>
+    </div>
+    <div class="question" id="q12">
+      <p class="qtext"><b>Вопрос 12.</b> Минералы с плотностью ρ₀ &gt; 4·10³ кг/м³ относятся к:</p>
+      <label class="opt"><input type="radio" name="q12" value="0"> а) легким</label>
+      <label class="opt"><input type="radio" name="q12" value="1"> б) средним</label>
+      <label class="opt"><input type="radio" name="q12" value="2"> в) тяжелым</label>
+      <label class="opt"><input type="radio" name="q12" value="3"> г) сверхтяжелым</label>
+    </div>
+    <div class="question" id="q13">
+      <p class="qtext"><b>Вопрос 13.</b> Минералы с плотностью ρ₀ &lt; 2,5·10³ кг/м³ относятся к:</p>
+      <label class="opt"><input type="radio" name="q13" value="0"> а) легким</label>
+      <label class="opt"><input type="radio" name="q13" value="1"> б) средним</label>
+      <label class="opt"><input type="radio" name="q13" value="2"> в) тяжелым</label>
+      <label class="opt"><input type="radio" name="q13" value="3"> г) сверхлегким</label>
+    </div>
+    <div class="question" id="q14">
+      <p class="qtext"><b>Вопрос 14.</b> Масса единицы объема породы при данной пористости в ее естественном состоянии называется:</p>
+      <label class="opt"><input type="radio" name="q14" value="0"> а) плотностью</label>
+      <label class="opt"><input type="radio" name="q14" value="1"> б) объемной массой</label>
+      <label class="opt"><input type="radio" name="q14" value="2"> в) удельным весом</label>
+      <label class="opt"><input type="radio" name="q14" value="3"> г) насыпным весом</label>
+    </div>
+    <div class="question" id="q15">
+      <p class="qtext"><b>Вопрос 15.</b> Плотность пород всегда:</p>
+      <label class="opt"><input type="radio" name="q15" value="0"> а) меньше их объемной массы</label>
+      <label class="opt"><input type="radio" name="q15" value="1"> б) больше их объемной массы</label>
+      <label class="opt"><input type="radio" name="q15" value="2"> в) равна их объемной массе</label>
+      <label class="opt"><input type="radio" name="q15" value="3"> г) не связана с объемной массой</label>
+    </div>
+    <div class="question" id="q16">
+      <p class="qtext"><b>Вопрос 16.</b> Вес единицы объема твердой фазы породы называется:</p>
+      <label class="opt"><input type="radio" name="q16" value="0"> а) объемным весом</label>
+      <label class="opt"><input type="radio" name="q16" value="1"> б) насыпным весом</label>
+      <label class="opt"><input type="radio" name="q16" value="2"> в) удельным весом</label>
+      <label class="opt"><input type="radio" name="q16" value="3"> г) плотностью</label>
+    </div>
+    <div class="question" id="q17">
+      <p class="qtext"><b>Вопрос 17.</b> Вес единицы объема разрыхленной породы называется:</p>
+      <label class="opt"><input type="radio" name="q17" value="0"> а) удельным весом</label>
+      <label class="opt"><input type="radio" name="q17" value="1"> б) объемным весом</label>
+      <label class="opt"><input type="radio" name="q17" value="2"> в) насыпным весом</label>
+      <label class="opt"><input type="radio" name="q17" value="3"> г) коэффициентом разрыхления</label>
+    </div>
+    <div class="question" id="q18">
+      <p class="qtext"><b>Вопрос 18.</b> Коэффициент разрыхления — это отношение объема породы после рыхления к объему породы той же породы в:</p>
+      <label class="opt"><input type="radio" name="q18" value="0"> а) разрыхленном состоянии</label>
+      <label class="opt"><input type="radio" name="q18" value="1"> б) плотном (не разрыхленном) состоянии</label>
+      <label class="opt"><input type="radio" name="q18" value="2"> в) естественном состоянии</label>
+      <label class="opt"><input type="radio" name="q18" value="3"> г) массиве после взрыва</label>
+    </div>
+    <div class="question" id="q19">
+      <p class="qtext"><b>Вопрос 19.</b> Трещина — это:</p>
+      <label class="opt"><input type="radio" name="q19" value="0"> а) плоский разрыв сплошности среды, величина которого на порядок и более превосходит межатомные расстояния в кристаллической решетке</label>
+      <label class="opt"><input type="radio" name="q19" value="1"> б) любая видимая полость в горной породе</label>
+      <label class="opt"><input type="radio" name="q19" value="2"> в) разрыв сплошности среды, величина которого не превосходит межатомные расстояния в кристаллической решетке</label>
+    </div>
+    <div class="question" id="q20">
+      <p class="qtext"><b>Вопрос 20.</b> Трещины первого порядка размером от 10⁻⁹ до 10⁻⁵ м являются:</p>
+      <label class="opt"><input type="radio" name="q20" value="0"> а) внутрикристаллическими</label>
+      <label class="opt"><input type="radio" name="q20" value="1"> б) межкристаллическими</label>
+      <label class="opt"><input type="radio" name="q20" value="2"> в) тектоническими</label>
+      <label class="opt"><input type="radio" name="q20" value="3"> г) трещинами выветривания</label>
+    </div>
+    <div class="question" id="q21">
+      <p class="qtext"><b>Вопрос 21.</b> К трещинам второго порядка относятся трещины, находящиеся:</p>
+      <label class="opt"><input type="radio" name="q21" value="0"> а) внутри отдельных кристаллов</label>
+      <label class="opt"><input type="radio" name="q21" value="1"> б) между самими кристаллами, а также трещины в межкристаллическом цементе</label>
+      <label class="opt"><input type="radio" name="q21" value="2"> в) в процессе метаморфизма пород</label>
+      <label class="opt"><input type="radio" name="q21" value="3"> г) на обнажениях</label>
+    </div>
+    <div class="question" id="q22">
+      <p class="qtext"><b>Вопрос 22.</b> К трещинам третьего порядка относятся трещины, возникающие в процессе:</p>
+      <label class="opt"><input type="radio" name="q22" value="0"> а) диагенеза осадков</label>
+      <label class="opt"><input type="radio" name="q22" value="1"> б) кристаллизации магм</label>
+      <label class="opt"><input type="radio" name="q22" value="2"> в) метаморфизма пород за счет потери воды и летучих веществ</label>
+      <label class="opt"><input type="radio" name="q22" value="3"> г) выветривания на обнажениях</label>
+    </div>
+    <div class="question" id="q23">
+      <p class="qtext"><b>Вопрос 23.</b> Тектонические трещины обычно образуют:</p>
+      <label class="opt"><input type="radio" name="q23" value="0"> а) хаотичную сеть трещин</label>
+      <label class="opt"><input type="radio" name="q23" value="1"> б) четко выраженные системы двух почти взаимно перпендикулярных крутопадающих рядов трещин</label>
+      <label class="opt"><input type="radio" name="q23" value="2"> в) одну систему горизонтальных трещин</label>
+      <label class="opt"><input type="radio" name="q23" value="3"> г) трещины, параллельные слоистости</label>
+    </div>
+    <div class="question" id="q24">
+      <p class="qtext"><b>Вопрос 24.</b> Трещины выветривания развиваются на глубину:</p>
+      <label class="opt"><input type="radio" name="q24" value="0"> а) от 0,5 до 2 м</label>
+      <label class="opt"><input type="radio" name="q24" value="1"> б) от 2 до 10 м</label>
+      <label class="opt"><input type="radio" name="q24" value="2"> в) от 10 до 50 м</label>
+      <label class="opt"><input type="radio" name="q24" value="3"> г) от 50 до 100 м</label>
+    </div>
+    <div class="question" id="q25">
+      <p class="qtext"><b>Вопрос 25.</b> По степени проявления трещины третьего порядка делятся на:</p>
+      <label class="opt"><input type="radio" name="q25" value="0"> а) первичные и вторичные</label>
+      <label class="opt"><input type="radio" name="q25" value="1"> б) открытые, закрытые и скрытые</label>
+      <label class="opt"><input type="radio" name="q25" value="2"> в) линейные, площадные и объемные</label>
+      <label class="opt"><input type="radio" name="q25" value="3"> г) тектонические и искусственные</label>
+    </div>
+    <div class="question" id="q26">
+      <p class="qtext"><b>Вопрос 26.</b> Удельные и объемные веса породы — параметры силовые, поэтому они должны применяться только в тех случаях, когда рассматриваются силы, вызванные действием:</p>
+      <label class="opt"><input type="radio" name="q26" value="0"> а) теплового поля</label>
+      <label class="opt"><input type="radio" name="q26" value="1"> б) магнитного поля</label>
+      <label class="opt"><input type="radio" name="q26" value="2"> в) гравитационного поля</label>
+      <label class="opt"><input type="radio" name="q26" value="3"> г) электрического поля</label>
+    </div>
+    <div class="question" id="q27">
+      <p class="qtext"><b>Вопрос 27.</b> Глинистые породы при давлении в 10⁸ Па снижают свою пористость:</p>
+      <label class="opt"><input type="radio" name="q27" value="0"> а) с 50 до 20%</label>
+      <label class="opt"><input type="radio" name="q27" value="1"> б) с 50 до 7%</label>
+      <label class="opt"><input type="radio" name="q27" value="2"> в) с 40 до 10%</label>
+      <label class="opt"><input type="radio" name="q27" value="3"> г) с 30 до 5%</label>
+    </div>
 
-<form id="quiz">
-<!-- 1 -->
-<section class="q">
-  <h3>1. Совокупность всех пустот в горных породах, заключённых между минеральными частицами или их агрегатами, носит название:</h3>
-  <ul>
-    <li><label><input type="radio" name="q1" value="а"> а) трещиноватости</label></li>
-    <li><label><input type="radio" name="q1" value="б" data-correct> б) пористости</label></li>
-    <li><label><input type="radio" name="q1" value="в"> в) разрыхляемости</label></li>
-    <li><label><input type="radio" name="q1" value="г"> г) плотности</label></li>
-  </ul>
-</section>
+  <div class="finish-block">
+    <button id="finishBtn" onclick="finishTest()">Завершить тест</button>
+    <div class="fio-error" id="fioError">Заполните поле «ФИО респондента»!</div>
+  </div>
 
-<!-- 2 -->
-<section class="q">
-  <h3>2. Отношение объёма пор к объёму минерального скелета породы называется:</h3>
-  <ul>
-    <li><label><input type="radio" name="q2" value="а"> а) общей пористостью</label></li>
-    <li><label><input type="radio" name="q2" value="б"> б) открытой пористостью</label></li>
-    <li><label><input type="radio" name="q2" value="в" data-correct> в) коэффициентом пористости</label></li>
-    <li><label><input type="radio" name="q2" value="г"> г) закрытой пористостью</label></li>
-  </ul>
-</section>
+  <div class="result-block" id="resultBlock">
+    <h3>Результат теста</h3>
+    <p>ФИО респондента: <b id="rFio"></b></p>
+    <p>Верных ответов: <b id="rCorrect"></b>; неверных: <b id="rWrong"></b></p>
+    <p>Доля верных ответов: <b id="rPct"></b></p>
+    <p class="grade">Оценка: <span id="rGrade"></span></p>
+  </div>
 
-<!-- 3 -->
-<section class="q">
-  <h3>3. Поры диаметром пустот менее 0,2 мкм называются:</h3>
-  <ul>
-    <li><label><input type="radio" name="q3" value="а" data-correct> а) субкапиллярными</label></li>
-    <li><label><input type="radio" name="q3" value="б"> б) капиллярными</label></li>
-    <li><label><input type="radio" name="q3" value="в"> в) сверхкапиллярными</label></li>
-    <li><label><input type="radio" name="q3" value="г"> г) трещинами</label></li>
-  </ul>
-</section>
+  <div class="teacher-block">
+    <h3>Для преподавателя</h3>
+    <p>Введите пароль, чтобы увидеть детальные ответы по вопросам:</p>
+    <input type="password" id="pw" placeholder="Пароль">
+    <button onclick="showDetails()">Показать</button>
+    <div class="pw-error" id="pwError">Неверный пароль!</div>
+    <div id="detailsWrap"></div>
+  </div>
 
-<!-- 4 -->
-<section class="q">
-  <h3>4. Поры диаметром от 0,2 до 100 мкм называются:</h3>
-  <ul>
-    <li><label><input type="radio" name="q4" value="а"> а) субкапиллярными</label></li>
-    <li><label><input type="radio" name="q4" value="б" data-correct> б) капиллярными</label></li>
-    <li><label><input type="radio" name="q4" value="в"> в) сверхкапиллярными</label></li>
-    <li><label><input type="radio" name="q4" value="г"> г) кавернами</label></li>
-  </ul>
-</section>
-
-<!-- 5 -->
-<section class="q">
-  <h3>5. Поры диаметром более 100 мкм называются:</h3>
-  <ul>
-    <li><label><input type="radio" name="q5" value="а"> а) субкапиллярными</label></li>
-    <li><label><input type="radio" name="q5" value="б"> б) капиллярными</label></li>
-    <li><label><input type="radio" name="q5" value="в" data-correct> в) сверхкапиллярными</label></li>
-    <li><label><input type="radio" name="q5" value="г"> г) трещинами</label></li>
-  </ul>
-</section>
-
-<!-- 6 -->
-<section class="q">
-  <h3>6. Пористость, при которой возможно течение в породе жидкостей и газов под действием обычных в природе градиентов, называется:</h3>
-  <ul>
-    <li><label><input type="radio" name="q6" value="а"> а) закрытой пористостью</label></li>
-    <li><label><input type="radio" name="q6" value="б" data-correct> б) открытой (эффективной) пористостью</label></li>
-    <li><label><input type="radio" name="q6" value="в"> в) общей пористостью</label></li>
-    <li><label><input type="radio" name="q6" value="г"> г) коэффициентом пористости</label></li>
-  </ul>
-</section>
-
-<!-- 7 -->
-<section class="q">
-  <h3>7. Пористость горных пород изменяется в значительных пределах: есть породы, практически непористые, и есть такие, в которых пористость достигает:</h3>
-  <ul>
-    <li><label><input type="radio" name="q7" value="а"> а) 50%</label></li>
-    <li><label><input type="radio" name="q7" value="б"> б) 70%</label></li>
-    <li><label><input type="radio" name="q7" value="в" data-correct> в) 90%</label></li>
-    <li><label><input type="radio" name="q7" value="г"> г) 100%</label></li>
-  </ul>
-</section>
-
-<!-- 8 -->
-<section class="q">
-  <h3>8. Высокой пористостью обладают:</h3>
-  <ul>
-    <li><label><input type="radio" name="q8" value="а"> а) магматические породы</label></li>
-    <li><label><input type="radio" name="q8" value="б" data-correct> б) осадочные породы</label></li>
-    <li><label><input type="radio" name="q8" value="в"> в) метаморфические породы</label></li>
-    <li><label><input type="radio" name="q8" value="г"> г) руды</label></li>
-  </ul>
-</section>
-
-<!-- 9 -->
-<section class="q">
-  <h3>9. Пористость магматических пород обычно незначительна. Исключение составляют изверженные разности пород, такие как:</h3>
-  <ul>
-    <li><label><input type="radio" name="q9" value="а"> а) гранит и базальт</label></li>
-    <li><label><input type="radio" name="q9" value="б" data-correct> б) туфолавы, пемза, трахит</label></li>
-    <li><label><input type="radio" name="q9" value="в"> в) гипс</label></li>
-    <li><label><input type="radio" name="q9" value="г"> г) гематит и магнетит</label></li>
-  </ul>
-</section>
-
-<!-- 10 -->
-<section class="q">
-  <h3>10. Если породы сложены частицами одинакового размера, то наименьшей пористостью обладают породы:</h3>
-  <ul>
-    <li><label><input type="radio" name="q10" value="а"> а) с угловатыми плоскими зёрнами</label></li>
-    <li><label><input type="radio" name="q10" value="б" data-correct> б) с окатанными зёрнами</label></li>
-    <li><label><input type="radio" name="q10" value="в"> в) с неравномерными зёрнами</label></li>
-    <li><label><input type="radio" name="q10" value="г"> г) с сцементированными зёрнами</label></li>
-  </ul>
-</section>
-
-<!-- 11 -->
-<section class="q">
-  <h3>11. Масса единицы объёма твёрдой фазы (минерального скелета) минерала или породы называется её:</h3>
-  <ul>
-    <li><label><input type="radio" name="q11" value="а"> а) объёмной массой</label></li>
-    <li><label><input type="radio" name="q11" value="б" data-correct> б) плотностью</label></li>
-    <li><label><input type="radio" name="q11" value="в"> в) удельным весом</label></li>
-    <li><label><input type="radio" name="q11" value="г"> г) насыпным весом</label></li>
-  </ul>
-</section>
-
-<!-- 12 -->
-<section class="q">
-  <h3>12. Минералы с плотностью ρ₀ > 4·10³ кг/м³ относятся к:</h3>
-  <ul>
-    <li><label><input type="radio" name="q12" value="а"> а) лёгким</label></li>
-    <li><label><input type="radio" name="q12" value="б"> б) средним</label></li>
-    <li><label><input type="radio" name="q12" value="в" data-correct> в) тяжёлым</label></li>
-    <li><label><input type="radio" name="q12" value="г"> г) сверхтяжёлым</label></li>
-  </ul>
-</section>
-
-<!-- 13 -->
-<section class="q">
-  <h3>13. Минералы с плотностью ρ₀ < 2,5·10³ кг/м³ относятся к:</h3>
-  <ul>
-    <li><label><input type="radio" name="q13" value="а" data-correct> а) лёгким</label></li>
-    <li><label><input type="radio" name="q13" value="б"> б) средним</label></li>
-    <li><label><input type="radio" name="q13" value="в"> в) тяжёлым</label></li>
-    <li><label><input type="radio" name="q13" value="г"> г) сверхлёгким</label></li>
-  </ul>
-</section>
-
-<!-- 14 -->
-<section class="q">
-  <h3>14. Масса единицы объёма породы при данной пористости в её естественном состоянии называется:</h3>
-  <ul>
-    <li><label><input type="radio" name="q14" value="а"> а) плотностью</label></li>
-    <li><label><input type="radio" name="q14" value="б" data-correct> б) объёмной массой</label></li>
-    <li><label><input type="radio" name="q14" value="в"> в) удельным весом</label></li>
-    <li><label><input type="radio" name="q14" value="г"> г) насыпным весом</label></li>
-  </ul>
-</section>
-
-<!-- 15 -->
-<section class="q">
-  <h3>15. Плотность пород всегда:</h3>
-  <ul>
-    <li><label><input type="radio" name="q15" value="а"> а) меньше их объёмной массы</label></li>
-    <li><label><input type="radio" name="q15" value="б" data-correct> б) больше их объёмной массы</label></li>
-    <li><label><input type="radio" name="q15" value="в"> в) равна их объёмной массе</label></li>
-    <li><label><input type="radio" name="q15" value="г"> г) не связана с объёмной массой</label></li>
-  </ul>
-</section>
-
-<!-- 16 -->
-<section class="q">
-  <h3>16. Вес единицы объёма твёрдой фазы породы называется:</h3>
-  <ul>
-    <li><label><input type="radio" name="q16" value="а"> а) объёмным весом</label></li>
-    <li><label><input type="radio" name="q16" value="б"> б) насыпным весом</label></li>
-    <li><label><input type="radio" name="q16" value="в" data-correct> в) удельным весом</label></li>
-    <li><label><input type="radio" name="q16" value="г"> г) плотностью</label></li>
-  </ul>
-</section>
-
-<!-- 17 -->
-<section class="q">
-  <h3>17. Вес единицы объёма разрыхленной породы называется:</h3>
-  <ul>
-    <li><label><input type="radio" name="q17" value="а"> а) удельным весом</label></li>
-    <li><label><input type="radio" name="q17" value="б"> б) объёмным весом</label></li>
-    <li><label><input type="radio" name="q17" value="в" data-correct> в) насыпным весом</label></li>
-    <li><label><input type="radio" name="q17" value="г"> г) коэффициентом разрыхления</label></li>
-  </ul>
-</section>
-
-<!-- 18 -->
-<section class="q">
-  <h3>18. Коэффициент разрыхления — это отношение объёма породы после рыхления к объёму породы той же породы в:</h3>
-  <ul>
-    <li><label><input type="radio" name="q18" value="а"> а) разрыхленном состоянии</label></li>
-    <li><label><input type="radio" name="q18" value="б" data-correct> б) плотном (не разрыхленном) состоянии</label></li>
-    <li><label><input type="radio" name="q18" value="в"> в) естественном состоянии</label></li>
-    <li><label><input type="radio" name="q18" value="г"> г) массиве после взрыва</label></li>
-  </ul>
-</section>
-
-<!-- 19 -->
-<section class="q">
-  <h3>19. Трещина — это:</h3>
-  <ul>
-    <li><label><input type="radio" name="q19" value="а" data-correct> а) плоский разрыв сплошности среды, величина которого на порядок и более превосходит межатомные расстояния в кристаллической решётке</label></li>
-    <li><label><input type="radio" name="q19" value="б"> б) любая видимая полость в горной породе</label></li>
-    <li><label><input type="radio" name="q19" value="в"> в) разрыв сплошности среды, величина которого не превосходит межатомные расстояния в кристаллической решётке</label></li>
-  </ul>
-</section>
-
-<!-- 20 -->
-<section class="q">
-  <h3>20. Трещины первого порядка размером от 10⁻⁹ до 10⁻⁵ м являются:</h3>
-  <ul>
-    <li><label><input type="radio" name="q20" value="а" data-correct> а) внутрикристаллическими</label></li>
-    <li><label><input type="radio" name="q20" value="б"> б) межкристаллическими</label></li>
-    <li><label><input type="radio" name="q20" value="в"> в) тектоническими</label></li>
-    <li><label><input type="radio" name="q20" value="г"> г) трещинами выветривания</label></li>
-  </ul>
-</section>
-
-<!-- 21 -->
-<section class="q">
-  <h3>21. К трещинам второго порядка относятся трещины, находящиеся:</h3>
-  <ul>
-    <li><label><input type="radio" name="q21" value="а"> а) внутри отдельных кристаллов</label></li>
-    <li><label><input type="radio" name="q21" value="б" data-correct> б) между самими кристаллами, а также трещины в межкристаллическом цементе</label></li>
-    <li><label><input type="radio" name="q21" value="в"> в) в процессе метаморфизма пород</label></li>
-    <li><label><input type="radio" name="q21" value="г"> г) на обнажениях</label></li>
-  </ul>
-</section>
-
-<!-- 22 -->
-<section class="q">
-  <h3>22. К трещинам третьего порядка относятся трещины, возникающие в процессе:</h3>
-  <ul>
-    <li><label><input type="radio" name="q22" value="а"> а) диагенеза осадков</label></li>
-    <li><label><input type="radio" name="q22" value="б"> б) кристаллизации магм</label></li>
-    <li><label><input type="radio" name="q22" value="в" data-correct> в) метаморфизма пород за счёт потери воды и летучих веществ</label></li>
-    <li><label><input type="radio" name="q22" value="г"> г) выветривания на обнажениях</label></li>
-  </ul>
-</section>
-
-<!-- 23 -->
-<section class="q">
-  <h3>23. Тектонические трещины обычно образуют:</h3>
-  <ul>
-    <li><label><input type="radio" name="q23" value="а"> а) хаотичную сеть трещин</label></li>
-    <li><label><input type="radio" name="q23" value="б" data-correct> б) чётко выраженные системы двух почти взаимно перпендикулярных крутопадающих рядов трещин</label></li>
-    <li><label><input type="radio" name="q23" value="в"> в) одну систему горизонтальных трещин</label></li>
-    <li><label><input type="radio" name="q23" value="г"> г) трещины, параллельные слоистости</label></li>
-  </ul>
-</section>
-
-<!-- 24 -->
-<section class="q">
-  <h3>24. Трещины выветривания развиваются на глубину:</h3>
-  <ul>
-    <li><label><input type="radio" name="q24" value="а"> а) от 0,5 до 2 м</label></li>
-    <li><label><input type="radio" name="q24" value="б" data-correct> б) от 2 до 10 м</label></li>
-    <li><label><input type="radio" name="q24" value="в"> в) от 10 до 50 м</label></li>
-    <li><label><input type="radio" name="q24" value="г"> г) от 50 до 100 м</label></li>
-  </ul>
-</section>
-
-<!-- 25 -->
-<section class="q">
-  <h3>25. По степени проявления трещины третьего порядка делятся на:</h3>
-  <ul>
-    <li><label><input type="radio" name="q25" value="а"> а) первичные и вторичные</label></li>
-    <li><label><input type="radio" name="q25" value="б" data-correct> б) открытые, закрытые и скрытые</label></li>
-    <li><label><input type="radio" name="q25" value="в"> в) линейные, площадные и объёмные</label></li>
-    <li><label><input type="radio" name="q25" value="г"> г) тектонические и искусственные</label></li>
-  </ul>
-</section>
-
-<!-- 26 -->
-<section class="q">
-  <h3>26. Удельные и объёмные веса породы — параметры силовые, поэтому они должны применяться только в тех случаях, когда рассматриваются силы, вызванные действием:</h3>
-  <ul>
-    <li><label><input type="radio" name="q26" value="а"> а) теплового поля</label></li>
-    <li><label><input type="radio" name="q26" value="б"> б) магнитного поля</label></li>
-    <li><label><input type="radio" name="q26" value="в" data-correct> в) гравитационного поля</label></li>
-    <li><label><input type="radio" name="q26" value="г"> г) электрического поля</label></li>
-  </ul>
-</section>
-
-<!-- 27 -->
-<section class="q">
-  <h3>27. Глинистые породы при давлении в 10⁸ Па снижают свою пористость:</h3>
-  <ul>
-    <li><label><input type="radio" name="q27" value="а"> а) с 50 до 20%</label></li>
-    <li><label><input type="radio" name="q27" value="б" data-correct> б) с 50 до 7%</label></li>
-    <li><label><input type="radio" name="q27" value="в"> в) с 40 до 10%</label></li>
-    <li><label><input type="radio" name="q27" value="г"> г) с 30 до 5%</label></li>
-  </ul>
-</section>
-
-<p><button type="button" id="checkBtn" onclick="check()">Завершить тест</button> <span class="fio-msg" id="fioMsg"></span></p>
-</form>
-
-
-<section id="gate">
-  <h3>Доступ к результатам — только преподаватель</h3>
-  <input type="password" id="passInput" placeholder="Пароль преподавателя">
-  <button type="button" onclick="unlock()">Показать результаты</button>
-  <span class="msg" id="gateMsg"></span>
-</section>
-
-<section id="result" class="locked">
-  <h2>Результат</h2>
-  <p class="stat" id="nameLine"></p>
-  <p class="stat" id="scoreLine"></p>
-  <p class="stat" id="percentLine"></p>
-  <p class="grade" id="gradeLine"></p>
-  <div id="details" class="teacher"></div>
-</section>
-
+</div>
 <script>
-
-  const TEACHER_PASS = 'argo';
-  const TOTAL_SECONDS = 15 * 60;
-  let unlocked = false;
-  let finished = false;
-  let secondsLeft = TOTAL_SECONDS;
-  let timerId = null;
-
-  function unlock() {
-    const inp = document.getElementById('passInput');
-    const msg = document.getElementById('gateMsg');
-    if (inp.value === TEACHER_PASS) {
-      unlocked = true;
-      msg.textContent = '';
-      document.getElementById('gate').style.display = 'none';
-      if (finished) document.body.classList.add('teacher-visible');
-    } else {
-      msg.textContent = 'Неверный пароль';
-      inp.value = '';
-      inp.focus();
-    }
+var QUESTIONS = [
+  {
+    "text": "Совокупность всех пустот в горных породах, заключенных между минеральными частицами или их агрегатами, носит название:",
+    "options": [
+      "трещиноватости",
+      "пористости",
+      "разрыхляемости",
+      "плотности"
+    ],
+    "correct": 1
+  },
+  {
+    "text": "Отношение объема пор к объему минерального скелета породы называется:",
+    "options": [
+      "общей пористостью",
+      "открытой пористостью",
+      "коэффициентом пористости",
+      "закрытой пористостью"
+    ],
+    "correct": 2
+  },
+  {
+    "text": "Поры диаметром пустот менее 0,2 мкм называются:",
+    "options": [
+      "субкапиллярными",
+      "капиллярными",
+      "сверхкапиллярными",
+      "трещинами"
+    ],
+    "correct": 0
+  },
+  {
+    "text": "Поры диаметром от 0,2 до 100 мкм называются:",
+    "options": [
+      "субкапиллярными",
+      "капиллярными",
+      "сверхкапиллярными",
+      "кавернами"
+    ],
+    "correct": 1
+  },
+  {
+    "text": "Поры диаметром более 100 мкм называются:",
+    "options": [
+      "субкапиллярными",
+      "капиллярными",
+      "сверхкапиллярными",
+      "трещинами"
+    ],
+    "correct": 2
+  },
+  {
+    "text": "Пористость, при которой возможно течение в породе жидкостей и газов под действием обычных в природе градиентов, называется:",
+    "options": [
+      "закрытой пористостью",
+      "открытой (эффективной) пористостью",
+      "общей пористостью",
+      "коэффициентом пористости"
+    ],
+    "correct": 1
+  },
+  {
+    "text": "Пористость горных пород изменяется в значительных пределах: есть породы, практически непористые, и есть такие, в которых пористость достигает:",
+    "options": [
+      "50%",
+      "70%",
+      "90%",
+      "100%"
+    ],
+    "correct": 2
+  },
+  {
+    "text": "Высокой пористостью обладают:",
+    "options": [
+      "магматические породы",
+      "осадочные породы",
+      "метаморфические породы",
+      "руды"
+    ],
+    "correct": 1
+  },
+  {
+    "text": "Пористость магматических пород обычно незначительна. Исключение составляют изверженные разности пород, такие как:",
+    "options": [
+      "гранит и базальт",
+      "туфолавы, пемза, трахит",
+      "гипс",
+      "гематит и магнетит"
+    ],
+    "correct": 1
+  },
+  {
+    "text": "Если породы сложены частицами одинакового размера, то наименьшей пористостью обладают породы:",
+    "options": [
+      "с угловатыми плоскими зернами",
+      "с окатанными зернами",
+      "с неравномерными зернами",
+      "с сцементированными зернами"
+    ],
+    "correct": 1
+  },
+  {
+    "text": "Масса единицы объема твердой фазы (минерального скелета) минерала или породы называется её:",
+    "options": [
+      "объемной массой",
+      "плотностью",
+      "удельным весом",
+      "насыпным весом"
+    ],
+    "correct": 1
+  },
+  {
+    "text": "Минералы с плотностью ρ₀ > 4·10³ кг/м³ относятся к:",
+    "options": [
+      "легким",
+      "средним",
+      "тяжелым",
+      "сверхтяжелым"
+    ],
+    "correct": 2
+  },
+  {
+    "text": "Минералы с плотностью ρ₀ < 2,5·10³ кг/м³ относятся к:",
+    "options": [
+      "легким",
+      "средним",
+      "тяжелым",
+      "сверхлегким"
+    ],
+    "correct": 0
+  },
+  {
+    "text": "Масса единицы объема породы при данной пористости в ее естественном состоянии называется:",
+    "options": [
+      "плотностью",
+      "объемной массой",
+      "удельным весом",
+      "насыпным весом"
+    ],
+    "correct": 1
+  },
+  {
+    "text": "Плотность пород всегда:",
+    "options": [
+      "меньше их объемной массы",
+      "больше их объемной массы",
+      "равна их объемной массе",
+      "не связана с объемной массой"
+    ],
+    "correct": 1
+  },
+  {
+    "text": "Вес единицы объема твердой фазы породы называется:",
+    "options": [
+      "объемным весом",
+      "насыпным весом",
+      "удельным весом",
+      "плотностью"
+    ],
+    "correct": 2
+  },
+  {
+    "text": "Вес единицы объема разрыхленной породы называется:",
+    "options": [
+      "удельным весом",
+      "объемным весом",
+      "насыпным весом",
+      "коэффициентом разрыхления"
+    ],
+    "correct": 2
+  },
+  {
+    "text": "Коэффициент разрыхления — это отношение объема породы после рыхления к объему породы той же породы в:",
+    "options": [
+      "разрыхленном состоянии",
+      "плотном (не разрыхленном) состоянии",
+      "естественном состоянии",
+      "массиве после взрыва"
+    ],
+    "correct": 1
+  },
+  {
+    "text": "Трещина — это:",
+    "options": [
+      "плоский разрыв сплошности среды, величина которого на порядок и более превосходит межатомные расстояния в кристаллической решетке",
+      "любая видимая полость в горной породе",
+      "разрыв сплошности среды, величина которого не превосходит межатомные расстояния в кристаллической решетке"
+    ],
+    "correct": 0
+  },
+  {
+    "text": "Трещины первого порядка размером от 10⁻⁹ до 10⁻⁵ м являются:",
+    "options": [
+      "внутрикристаллическими",
+      "межкристаллическими",
+      "тектоническими",
+      "трещинами выветривания"
+    ],
+    "correct": 0
+  },
+  {
+    "text": "К трещинам второго порядка относятся трещины, находящиеся:",
+    "options": [
+      "внутри отдельных кристаллов",
+      "между самими кристаллами, а также трещины в межкристаллическом цементе",
+      "в процессе метаморфизма пород",
+      "на обнажениях"
+    ],
+    "correct": 1
+  },
+  {
+    "text": "К трещинам третьего порядка относятся трещины, возникающие в процессе:",
+    "options": [
+      "диагенеза осадков",
+      "кристаллизации магм",
+      "метаморфизма пород за счет потери воды и летучих веществ",
+      "выветривания на обнажениях"
+    ],
+    "correct": 2
+  },
+  {
+    "text": "Тектонические трещины обычно образуют:",
+    "options": [
+      "хаотичную сеть трещин",
+      "четко выраженные системы двух почти взаимно перпендикулярных крутопадающих рядов трещин",
+      "одну систему горизонтальных трещин",
+      "трещины, параллельные слоистости"
+    ],
+    "correct": 1
+  },
+  {
+    "text": "Трещины выветривания развиваются на глубину:",
+    "options": [
+      "от 0,5 до 2 м",
+      "от 2 до 10 м",
+      "от 10 до 50 м",
+      "от 50 до 100 м"
+    ],
+    "correct": 1
+  },
+  {
+    "text": "По степени проявления трещины третьего порядка делятся на:",
+    "options": [
+      "первичные и вторичные",
+      "открытые, закрытые и скрытые",
+      "линейные, площадные и объемные",
+      "тектонические и искусственные"
+    ],
+    "correct": 1
+  },
+  {
+    "text": "Удельные и объемные веса породы — параметры силовые, поэтому они должны применяться только в тех случаях, когда рассматриваются силы, вызванные действием:",
+    "options": [
+      "теплового поля",
+      "магнитного поля",
+      "гравитационного поля",
+      "электрического поля"
+    ],
+    "correct": 2
+  },
+  {
+    "text": "Глинистые породы при давлении в 10⁸ Па снижают свою пористость:",
+    "options": [
+      "с 50 до 20%",
+      "с 50 до 7%",
+      "с 40 до 10%",
+      "с 30 до 5%"
+    ],
+    "correct": 1
   }
+];
+var TIME_LIMIT = 20 * 60;
+var timeLeft = TIME_LIMIT;
+var finished = false;
+var timerId = setInterval(tick, 1000);
 
-  function fmtTime(s) {
-    const m = Math.floor(s / 60), r = s % 60;
-    return (m < 10 ? '0' : '') + m + ':' + (r < 10 ? '0' : '') + r;
+function tick() {
+  timeLeft--;
+  var m = Math.floor(timeLeft / 60), s = timeLeft % 60;
+  var bar = document.getElementById('timerBar');
+  bar.textContent = 'Осталось времени: ' + m + ':' + (s < 10 ? '0' : '') + s;
+  if (timeLeft <= 60) bar.classList.add('low');
+  if (timeLeft <= 0) { clearInterval(timerId); finishTest(true); }
+}
+
+function answers() {
+  var res = [];
+  for (var i = 0; i < QUESTIONS.length; i++) {
+    var chosen = -1;
+    var radios = document.getElementsByName('q' + (i + 1));
+    for (var j = 0; j < radios.length; j++) if (radios[j].checked) chosen = parseInt(radios[j].value);
+    res.push(chosen);
   }
+  return res;
+}
 
-  function startTimer() {
-    document.getElementById('timer').textContent = fmtTime(secondsLeft);
-    timerId = setInterval(() => {
-      secondsLeft--;
-      document.getElementById('timer').textContent = fmtTime(Math.max(secondsLeft, 0));
-      document.getElementById('timer').classList.toggle('time-low', secondsLeft <= 60);
-      if (secondsLeft <= 0) {
-        clearInterval(timerId);
-        finish(true);
-      }
-    }, 1000);
+function gradeFor(pct) {
+  if (pct >= 81) return 'Отлично';
+  if (pct >= 71) return 'Хорошо';
+  if (pct >= 60) return 'Удовлетворительно';
+  return 'Неудовлетворительно';
+}
+
+function finishTest(byTime) {
+  if (finished) return;
+  var fio = document.getElementById('fio').value.trim();
+  if (!fio) {
+    document.getElementById('fioError').style.display = 'block';
+    if (!byTime) return;
   }
+  finished = true;
+  clearInterval(timerId);
+  var bar = document.getElementById('timerBar');
+  var m = Math.floor(Math.max(timeLeft,0) / 60), s = Math.max(timeLeft,0) % 60;
+  bar.textContent = 'Время истекло' + (byTime ? ' — тест завершён автоматически' : ' — тест завершён') + ' (' + m + ':' + (s < 10 ? '0' : '') + s + ')';
 
-  function stopTimer() {
-    if (timerId) { clearInterval(timerId); timerId = null; }
-    document.getElementById('timer').textContent = fmtTime(Math.max(secondsLeft, 0));
+  var ans = answers();
+  var correct = 0;
+  for (var i = 0; i < QUESTIONS.length; i++) if (ans[i] === QUESTIONS[i].correct) correct++;
+  var total = QUESTIONS.length;
+  var wrong = total - correct;
+  var pct = Math.round(correct / total * 100);
+  var grade = gradeFor(pct);
+
+  document.getElementById('fioError').style.display = 'none';
+  document.getElementById('rFio').textContent = fio || '—';
+  document.getElementById('rCorrect').textContent = correct;
+  document.getElementById('rWrong').textContent = wrong;
+  document.getElementById('rPct').textContent = pct + '%';
+  document.getElementById('rGrade').textContent = grade;
+  document.getElementById('resultBlock').style.display = 'block';
+  document.getElementById('finishBtn').disabled = true;
+  document.getElementById('resultBlock').scrollIntoView({behavior:'smooth'});
+}
+
+function showDetails() {
+  var pw = document.getElementById('pw').value;
+  if (pw !== 'argo') { document.getElementById('pwError').style.display = 'block'; return; }
+  document.getElementById('pwError').style.display = 'none';
+  var ans = answers();
+  var html = '<table class="details"><tr><th>№</th><th>Ваш ответ</th><th>Правильный ответ</th><th>Верно?</th></tr>';
+  var letters = 'абвгд';
+  for (var i = 0; i < QUESTIONS.length; i++) {
+    var q = QUESTIONS[i];
+    var given = ans[i] >= 0 ? letters[ans[i]] + ') ' + q.options[ans[i]] : '—';
+    var right = letters[q.correct] + ') ' + q.options[q.correct];
+    var ok = ans[i] === q.correct;
+    html += '<tr><td>' + (i + 1) + '</td><td>' + given + '</td><td>' + right +
+            '</td><td class="' + (ok ? 'ok">да' : 'bad">нет') + '</td></tr>';
   }
-
-  function check() { finish(false); }
-
-  function finish(auto) {
-    if (finished) return;
-    const nameInput = document.getElementById('fullName');
-    const name = nameInput.value.trim();
-    const msg = document.getElementById('fioMsg');
-    if (!auto && !name) {
-      msg.textContent = 'Заполните поле «ФИО респондента»!';
-      nameInput.focus();
-      return;
-    }
-    finished = true;
-    stopTimer();
-    document.getElementById('checkBtn').disabled = true;
-    document.getElementById('nameLine').textContent = name ? 'Респондент: ' + name : 'Респондент не указан';
-
-    const form = document.getElementById('quiz');
-    let correct = 0, wrong = 0, total = 0;
-    const lines = [];
-    const qSections = form.querySelectorAll('.q');
-    qSections.forEach(sec => {
-      const qNum = sec.querySelector('h3').textContent.match(/^\d+/);
-      const radios = sec.querySelectorAll('input[type=radio]');
-      let selected = null, right = null;
-      radios.forEach(r => {
-        if (r.checked) selected = r.value;
-        if (r.hasAttribute('data-correct')) right = r.value;
-      });
-      total++;
-      let status = '';
-      if (selected === right) { correct++; status = '✓ верно'; }
-      else { wrong++; status = '✗ неверно (правильный: ' + (right || '—') + ')'; }
-      lines.push('Вопрос ' + (qNum ? qNum[0] : '?') + ': ' + status);
-    });
-
-    document.getElementById('scoreLine').textContent = 'Верных ответов: ' + correct + ', неверных: ' + wrong;
-    const pct = total ? Math.round(correct / total * 100) : 0;
-    document.getElementById('percentLine').textContent = 'Доля верных: ' + pct + '%';
-
-    let grade = '';
-    if (pct >= 81) grade = 'Отлично';
-    else if (pct >= 71) grade = 'Хорошо';
-    else if (pct >= 60) grade = 'Удовлетворительно';
-    else grade = 'Неудовлетворительно';
-    document.getElementById('gradeLine').textContent = 'Оценка: ' + grade;
-
-    document.getElementById('details').innerHTML =
-      '<h3>Ответы (видит только преподаватель)</h3><ul>' +
-      lines.map(l => '<li>' + l + '</li>').join('') + '</ul>';
-
-    document.getElementById('result').classList.remove('locked');
-    if (unlocked) document.body.classList.add('teacher-visible');
-  }
-
-  startTimer();
+  html += '</table>';
+  document.getElementById('detailsWrap').innerHTML = html;
+}
 </script>
 </body>
 </html>
